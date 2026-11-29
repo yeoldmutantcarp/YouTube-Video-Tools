@@ -1,0 +1,2106 @@
+<style>
+  body { text-align: center; padding: 1.5em 1em; font-family: system-ui, -apple-system, sans-serif; color: #eee; background: #0f0f0f; margin: 0; }
+  h1 { margin: 0 0 0.2em; font-size: 1.8em; }
+  .subtitle { color: #999; margin: 0 0 1.5em; font-size: 0.95em; }
+  #inputArea { width: 90%; max-width: 580px; padding: 0.8em; font-size: 15px; border-radius: 12px; border: 1px solid #444; background: #1a1a1a; color: #eee; resize: vertical; min-height: 65px; box-sizing: border-box; }
+  #inputArea:focus { outline: none; border-color: #ff4500; }
+  .btns { margin: 1em 0; display: flex; gap: 0.7em; justify-content: center; flex-wrap: wrap; }
+  button { padding: 0.7em 1.5em; font-size: 15px; border-radius: 10px; border: none; cursor: pointer; font-weight: 600; transition: filter 0.2s; }
+  #convertBtn { background: linear-gradient(135deg, #ff4500, #ff6b00); color: white; }
+  #convertBtn:hover:not(:disabled) { filter: brightness(1.15); }
+  #convertBtn:disabled { opacity: 0.5; cursor: default; }
+  #clearBtn { background: #333; color: #ccc; }
+  #clearBtn:hover { background: #444; }
+  .fmt-select { padding: 0.7em 1.1em; font-size: 14px; font-weight: 600; background: #1a1a1a; color: #eee; border: 1px solid #444; border-radius: 10px; cursor: pointer; }
+  .fmt-select:focus { border-color: #ff6b00; outline: none; }
+ #statusEl { margin: 1em auto; max-width: 580px; min-height: 1.5em; color: #aaa; font-size: 14px; }
+  .convert-warning { margin: 0 auto 1em; max-width: 580px; padding: 0.6em 1em; font-size: 13px; color: #ffcc66; background: #2a1f0d; border: 1px solid #6b4d1a; border-radius: 10px; line-height: 1.5; box-sizing: border-box; }
+  #progressCtn { margin: 0.5em auto; max-width: 580px; height: 10px; background: #1a1a1a; border-radius: 6px; overflow: hidden; display: none; }
+  #progressBar { height: 100%; width: 0%; background: linear-gradient(90deg, #ff4500, #ff6b00); transition: width 0.3s; border-radius: 6px; }
+  #resultCtn { margin: 1em auto; max-width: 580px; display: none; padding: 1em; background: #1a1a1a; border-radius: 14px; border: 1px solid #2a2a2a; }
+  #resultCtn audio { width: 100%; margin-top: 0.8em; border-radius: 8px; }
+  #resultCtn video { width: 100%; max-height: 320px; margin-top: 0.8em; border-radius: 8px; background: #000; }
+  .file-info { color: #aaa; font-size: 13px; margin-top: 0.5em; }
+  .dl-btn { display: inline-block; margin-top: 0.8em; padding: 0.65em 1.5em; background: #27ae60; color: white; border-radius: 10px; font-weight: 600; text-decoration: none; font-size: 15px; }
+  .dl-btn:hover { filter: brightness(1.15); }
+  #favCurrentBtn { background: #555; color: #eee; margin-left: 0.6em; }
+  #favCurrentBtn:hover:not(:disabled) { background: #666; }
+  #favCurrentBtn.faved { background: #ff4d6d; color: #fff; }
+  #thumbCtn { margin: 1em auto; max-width: 580px; display: none; }
+  #thumbCtn img { width: 100%; max-width: 280px; border-radius: 12px; }
+  #thumbCtn .thumb-title { color: #ddd; font-size: 14px; margin-top: 0.5em; font-weight: 500; }
+  #thumbCtn .thumb-author { color: #888; font-size: 12px; }
+  #historyCtn { margin: 1.5em auto; max-width: 580px; text-align: left; }
+  #historyCtn h3 { color: #999; font-size: 14px; margin-bottom: 0.5em; }
+  .hist-item { display: flex; align-items: center; gap: 0.7em; padding: 0.5em; border-bottom: 1px solid #222; font-size: 13px; cursor: pointer; }
+  .hist-item:hover { background: #1a1a1a; border-radius: 8px; }
+  .hist-item img { width: 80px; height: 45px; object-fit: cover; border-radius: 4px; flex-shrink: 0; }
+  .hist-item .hist-info { flex: 1; overflow: hidden; }
+  .hist-item .hist-title { color: #ddd; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hist-item .hist-meta { color: #777; font-size: 11px; }
+  .hist-item .hist-reuse { background: #333; color: #aaa; padding: 0.25em 0.6em; border-radius: 6px; font-size: 13px; cursor: pointer; border: none; flex-shrink: 0; }
+  .hist-item .hist-reuse:hover { background: #ff4500; color: white; }
+  .footer-note { color: #555; font-size: 11px; margin-top: 2em; max-width: 580px; margin-left: auto; margin-right: auto; line-height: 1.5; }
+  .tabbar { display: flex; gap: 0.6em; justify-content: center; margin: 0 0 1.2em; flex-wrap: wrap; }
+  .tab-btn { background: #222; color: #bbb; border: 1px solid #333; padding: 0.55em 1.3em; border-radius: 999px; font-size: 14px; }
+  .tab-btn:hover { background: #2e2e2e; color: #eee; }
+  .tab-btn.active { background: linear-gradient(135deg, #ff4500, #ff6b00); color: white; border-color: transparent; }
+  .sorter-row { display: flex; gap: 0.7em; justify-content: center; flex-wrap: wrap; margin: 0 0 1em; }
+  .sorter-input { padding: 0.7em 1em; font-size: 14px; border-radius: 10px; border: 1px solid #444; background: #1a1a1a; color: #eee; box-sizing: border-box; }
+  .sorter-input:focus { outline: none; border-color: #ff4500; }
+  #findVideosBtn { background: linear-gradient(135deg, #ff4500, #ff6b00); color: white; }
+  #findVideosBtn:hover:not(:disabled) { filter: brightness(1.15); }
+  #findVideosBtn:disabled { opacity: 0.5; cursor: default; }
+  .sorter-status { margin: 0 auto 1em; max-width: 680px; min-height: 1.4em; color: #aaa; font-size: 13px; }
+  .search-row { margin: 0 auto 0.2em; max-width: 720px; display: flex; gap: 0.6em; }
+  .search-row input { flex: 1; padding: 0.7em 1em; font-size: 14px; border-radius: 10px; border: 1px solid #444; background: #1a1a1a; color: #eee; box-sizing: border-box; }
+  .search-row input:focus { outline: none; border-color: #ff4500; }
+  .search-row button { background: linear-gradient(135deg, #ff4500, #ff6b00); color: white; padding: 0.7em 1.5em; }
+  .search-row button:hover:not(:disabled) { filter: brightness(1.15); }
+  .search-row button:disabled { opacity: 0.5; cursor: default; }
+  .recent-search { margin: 0 auto 0.6em; max-width: 720px; text-align: left; font-size: 13px; color: #888; display: none; flex-wrap: wrap; gap: 0.4em; align-items: center; }
+  .recent-search .recent-chip { background: #1a1a1a; border: 1px solid #333; color: #bbb; border-radius: 999px; padding: 0.25em 0.8em; font-size: 12px; cursor: pointer; }
+  .recent-search .recent-chip:hover { border-color: #ff4500; color: #fff; }
+  .top-subtabs { display: flex; flex-wrap: wrap; gap: 0.5em; justify-content: center; margin: 0 0 1em; }
+  .top-subtab { background: #1a1a1a; border: 1px solid #333; color: #bbb; border-radius: 999px; padding: 0.45em 1.15em; font-size: 13px; cursor: pointer; transition: all 0.15s; }
+  .top-subtab:hover { border-color: #ff4500; color: #fff; }
+  .top-subtab.active { background: linear-gradient(135deg, #ff4500, #ff6b00); color: #fff; border-color: transparent; }
+  .top-panels .sorter-ctn { width: 100%; margin: 0; overflow-x: hidden; }
+  .sorter-ctn { margin: 0 auto; max-width: 720px; display: none; background: #151515; border: 1px solid #2a2a2a; border-radius: 14px; padding: 1em; text-align: left; overflow-x: auto; }
+  .sorter-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.7em; gap: 0.8em; flex-wrap: wrap; }
+  #sorterCountEl { color: #ddd; font-size: 13px; font-weight: 600; }
+  .sorter-search { width: 200px; padding: 0.5em 0.9em; font-size: 13px; }
+  .sorter-select { padding: 0.5em 0.9em; font-size: 13px; background: #1a1a1a; color: #eee; border: 1px solid #444; border-radius: 10px; }
+  .sorter-more { background: #222; color: #bbb; border: 1px solid #333; border-radius: 999px; padding: 0.6em 1.4em; font-size: 14px; }
+  .sorter-more:hover:not(:disabled) { background: #2e2e2e; color: #eee; }
+  .sorter-more:disabled { opacity: 0.6; cursor: default; }
+  .chip-row { display: flex; gap: 0.5em; justify-content: center; align-items: center; flex-wrap: wrap; margin: 0 0 0.9em; }
+  .chip { display: inline-flex; align-items: center; gap: 0.45em; background: #222; color: #ddd; border: 1px solid #333; border-radius: 999px; padding: 0.4em 0.9em; font-size: 13px; cursor: pointer; }
+  .chip:hover { background: #2e2e2e; color: #fff; }
+  .chip .heart, .chip .x { background: none; border: none; padding: 0; cursor: pointer; font-size: 13px; line-height: 1; }
+  .chip .heart { color: #777; }
+  .chip .heart.faved { color: #ff4d6d; }
+  .chip .x { color: #666; font-size: 12px; }
+  .chip .x:hover { color: #ff4d6d; }
+  .cat-section { margin: 0 0 0.5em; text-align: left; }
+  .cat-head { display: flex; align-items: center; gap: 0.55em; width: 100%; background: #1a1a1a; color: #ccc; border: 1px solid #2a2a2a; border-radius: 10px; padding: 0.6em 0.9em; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; }
+  .cat-head:hover { background: #222; color: #fff; }
+  .cat-caret { color: #ff6b00; font-size: 11px; transition: transform 0.15s; }
+  .cat-count { margin-left: auto; color: #777; font-size: 11px; font-weight: 500; }
+  .cat-body { display: flex; flex-wrap: wrap; gap: 0.5em; justify-content: flex-start; align-items: center; padding: 0.6em 0.3em 0.4em; }
+  #favBtn { background: #333; color: #ddd; }
+  #favBtn:hover:not(:disabled) { background: #444; color: #fff; }
+  #favBtn.faved { background: #ff4d6d; color: #fff; }
+  #favBtn.faved:hover:not(:disabled) { filter: brightness(1.15); }
+  .sorter-table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+  .sorter-table th, .sorter-table td { box-sizing: border-box; }
+  .sorter-table th { text-align: left; color: #999; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.55em 0.6em; border-bottom: 1px solid #2a2a2a; cursor: pointer; white-space: nowrap; user-select: none; }
+  .sorter-table th:hover { color: #ff6b00; }
+  .sorter-table th:nth-child(1), .sorter-table td:nth-child(1) { width: 42%; }
+  .sorter-table th:nth-child(2), .sorter-table td:nth-child(2) { width: 18%; }
+  .sorter-table th:nth-child(3), .sorter-table td:nth-child(3) { width: 17%; }
+  .sorter-table th:nth-child(4), .sorter-table td:nth-child(4) { width: 23%; }
+  .sorter-table td { padding: 0.5em 0.6em; border-bottom: 1px solid #222; vertical-align: middle; }
+  .sorter-table tr:hover td { background: #1c1c1c; }
+  .sorter-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .vid-cell { display: flex; align-items: center; gap: 0.7em; min-width: 0; }
+  .vid-cell img { width: 84px; height: 47px; object-fit: cover; border-radius: 6px; flex-shrink: 0; }
+  .vid-info { flex: 1; min-width: 0; }
+  .vid-info .vid-title { display: block; color: #eee; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+  .vid-info .vid-title:hover { color: #ff6b00; }
+  .vid-cell img { cursor: pointer; }
+  .vid-actions { display: flex; gap: 0.4em; margin-top: 0.35em; flex-wrap: wrap; }
+  .row-btn { background: #2a2a2a; color: #ccc; border: 1px solid #3a3a3a; padding: 0.25em 0.7em; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: 600; }
+  .row-btn:hover { background: #3a3a3a; color: #fff; }
+  .row-btn.convert { background: #27ae60; color: #fff; border-color: transparent; }
+  .row-btn.convert:hover { filter: brightness(1.15); }
+  .row-btn.favvid { background: none; border: 1px solid #3a3a3a; color: #888; font-size: 12px; padding: 0.25em 0.55em; }
+  .row-btn.favvid:hover, .row-btn.favvid.faved { color: #ff4d6d; border-color: #ff4d6d66; background: #2a1a20; }
+  .fav-vid-list { display: flex; flex-direction: column; gap: 0.6em; width: 100%; min-width: 0; }
+  .vid-cell.fav-vid-item { background: #1a1a1a; border: 1px solid #2c2c2c; border-radius: 8px; padding: 0.5em 0.7em; width: 100%; max-width: 100%; box-sizing: border-box; }
+  .favs-panel { margin: 0 auto; max-width: 720px; background: #151515; border: 1px solid #2a2a2a; border-radius: 14px; padding: 1em; text-align: left; }
+  .favs-empty { color: #666; font-size: 13px; padding: 1.6em; text-align: center; line-height: 1.5; }
+  .vid-meta { display: none; color: #888; font-size: 11px; margin-top: 0.3em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .watch-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 1000; }
+  .watch-modal.open { display: flex; }
+  .watch-box { position: relative; width: min(900px, 92vw); }
+  .watch-box iframe { width: 100%; height: 100%; border: none; border-radius: 12px; background: #000; }
+  .watch-close { position: absolute; top: -44px; right: 0; background: #333; color: #eee; border: none; border-radius: 8px; padding: 0.5em 1em; cursor: pointer; font-size: 13px; font-weight: 600; }
+  .watch-close:hover { background: #ff4500; color: #fff; }
+  #toastEl { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px); background: #27ae60; color: #fff; padding: 0.7em 1.2em; border-radius: 10px; font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: all 0.25s; z-index: 2000; max-width: 90vw; }
+  .scroll-fab { position: fixed; right: 14px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 900; }
+  .scroll-fab button { background: none; border: none; box-shadow: none; color: #eee; font-size: 22px; line-height: 1; cursor: pointer; padding: 2px 4px; }
+  .scroll-fab button:hover:not(:disabled) { transform: scale(1.2); }
+  .scroll-fab button:disabled { opacity: .4; cursor: default; }
+  #toastEl.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (max-width: 600px) {
+    .sorter-table th:nth-child(n+2), .sorter-table td:nth-child(n+2) { display: none; }
+    .vid-meta { display: block; }
+  }
+  .loading-spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid #555; border-top-color: #ff4500; border-radius: 50%; animation: spin 0.8s linear infinite; vertical-align: middle; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+
+<h1>🎬 YouTube Video Tools</h1>
+<p class="subtitle">Convert videos to MP3, MP4 & more, or browse a channel's best videos</p>
+
+<div class="tabbar">
+  <button class="tab-btn active" id="tabBtnConvert" onclick="switchTab('convert')">⬇ Converter</button>
+  <button class="tab-btn" id="tabBtnSorter" onclick="switchTab('sorter')">📺 Channel Videos</button>
+  <button class="tab-btn" id="tabBtnSearch" onclick="switchTab('search')">🔍 Search Videos</button>
+  <button class="tab-btn" id="tabBtnTop" onclick="switchTab('top')">🏆 Top Videos</button>
+  <button class="tab-btn" id="tabBtnFavs" onclick="switchTab('favs')">❤ Favourite videos</button>
+</div>
+
+<div id="tabConvert">
+<textarea id="inputArea" placeholder="Paste a YouTube URL or full embed iframe code…&#10;&#10;Examples:&#10;https://www.youtube.com/watch?v=dQw4w9WgXcQ&#10;https://youtu.be/dQw4w9WgXcQ&#10;https://www.youtube.com/embed/l0GU72AZ7A8&#10;<iframe src='https://www.youtube.com/embed/...' ...></iframe>"></textarea>
+
+<div class="btns">
+  <select class="fmt-select" id="formatSelect" onchange="setFormat(this.value)" aria-label="Output format">
+    <optgroup label="🎵 Audio">
+      <option value="mp3">MP3</option>
+      <option value="m4a">M4A</option>
+      <option value="aac">AAC</option>
+      <option value="flac">FLAC</option>
+      <option value="opus">OPUS</option>
+      <option value="ogg">OGG</option>
+      <option value="wav">WAV</option>
+      <option value="webm">WEBM (audio)</option>
+    </optgroup>
+    <optgroup label="🎬 Video (MP4)">
+      <option value="144">144p</option>
+      <option value="240">240p</option>
+      <option value="360">360p</option>
+      <option value="480">480p</option>
+      <option value="720">720p</option>
+      <option value="1080">1080p</option>
+      <option value="1440">1440p</option>
+      <option value="4k">4K</option>
+    </optgroup>
+  </select>
+  <button id="convertBtn" onclick="startConvert()">⬇ Convert to MP3</button>
+  <button id="clearBtn" onclick="clearAll()">Clear</button>
+</div>
+
+<div id="statusEl"></div>
+<div class="convert-warning">⚠️ Long videos (over ~1–2 hours) may fail to download or time out. For best results, use shorter videos.</div>
+<div id="progressCtn"><div id="progressBar"></div></div>
+
+<div id="thumbCtn">
+  <img id="thumbImg" />
+  <div class="thumb-title" id="thumbTitle"></div>
+  <div class="thumb-author" id="thumbAuthor"></div>
+</div>
+
+<div id="resultCtn">
+  <audio id="audioPlayer" controls></audio>
+  <video id="videoPlayer" controls style="display:none"></video>
+  <div class="file-info" id="fileInfo"></div>
+  <a id="downloadLink" class="dl-btn" download>💾 Download MP3</a>
+  <button id="favCurrentBtn" class="dl-btn" onclick="toggleFavCurrent()" style="display:none">♡ Fave</button>
+</div>
+
+<div id="historyCtn">
+  <h3>🌐 Recent Conversions <span style="font-size:11px;color:#555">(shared across all users)</span></h3>
+  <div id="historyList"><span style="color:#555;font-size:13px;">Loading…</span></div>
+</div>
+
+<div id="playsCtn" style="margin:1.5em auto;max-width:580px;text-align:left;">
+  <h3 style="color:#999;font-size:14px;margin-bottom:0.5em;">▶ Recent Played Videos <span style="font-size:11px;color:#555">(shared across all users)</span></h3>
+  <div id="playsList"><span style="color:#555;font-size:13px;">Loading…</span></div>
+</div>
+
+<div class="footer-note">
+  Media is converted via a server-side service, then downloaded directly to your device. For personal/offline use only — respect copyright and YouTube's Terms of Service.
+</div>
+</div>
+
+<div id="tabSorter" style="display:none">
+  <div class="subtitle">Browse any YouTube channel's videos and sort by views, duration or upload date — no external services needed.</div>
+  <div id="presetCtn"></div>
+  <div class="cat-section" id="favSection" hidden>
+    <button class="cat-head" onclick="toggleFavList()">
+      <span class="cat-caret">▶</span> ❤ Favourites
+      <span class="cat-count" id="favCount">0</span>
+    </button>
+    <div class="cat-body" id="favRow" hidden></div>
+  </div>
+  <div class="sorter-row">
+    <input id="channelInput" class="sorter-input" value="AlanWalkerMusic" placeholder="Channel name or URL (e.g. AlanWalkerMusic)">
+    <button id="findVideosBtn" onclick="findVideos()">🔍 Find Videos</button>
+    <button id="favBtn" onclick="toggleFavInput()" title="Fave the channel in the box above">♡ Fave channel</button>
+  </div>
+  <div id="sorterStatusEl" class="sorter-status"></div>
+  <div class="sorter-ctn" id="sorterCtn">
+    <div class="sorter-head">
+      <span id="sorterCountEl"></span>
+      <div style="display:flex;gap:0.6em;align-items:center;flex-wrap:wrap;">
+        <select id="sorterSortSelect" class="sorter-select" onchange="sortBySelect()" aria-label="Sort videos by">
+          <option value="views" selected>Sort: Views</option>
+          <option value="published">Sort: Date</option>
+          <option value="duration">Sort: Duration</option>
+        </select>
+        <button id="sortDirBtn" class="sorter-select" style="cursor:pointer;" onclick="toggleSortDir()" aria-label="Toggle sort direction">↓ Desc</button>
+        <input id="sorterSearchInput" class="sorter-input sorter-search" placeholder="Filter videos…" oninput="filterVideos()">
+      </div>
+    </div>
+    <table class="sorter-table">
+      <thead><tr>
+        <th onclick="sortVideos('title')">Video</th>
+        <th class="num" onclick="sortVideos('views')">Views</th>
+        <th class="num" onclick="sortVideos('duration')">Duration</th>
+        <th class="num" onclick="sortVideos('published')">Published</th>
+      </tr></thead>
+      <tbody id="sorterBody"></tbody>
+    </table>
+    <div style="text-align:center;margin-top:0.8em;">
+      <button id="loadMoreBtn" class="sorter-more" onclick="loadMoreVideos()" style="display:none">⏬ Load More Videos</button>
+    </div>
+  </div>
+</div>
+
+<div id="tabSearch" style="display:none">
+  <div class="subtitle">Search YouTube for any song or video, then watch, copy or convert it — no URL needed.</div>
+  <div class="search-row">
+    <input id="searchInput" class="sorter-input" placeholder="Search YouTube… e.g. “Alan Walker Faded”">
+    <button id="searchBtn" onclick="doSearch()">🔍 Search</button>
+  </div>
+  <div class="recent-search" id="recentSearchCtn"><span>Recent:</span></div>
+  <div id="searchStatusEl" class="sorter-status"></div>
+  <div class="sorter-ctn" id="searchCtn" style="display:none">
+    <div class="sorter-head">
+      <span id="searchCountEl" style="color:#ddd;font-size:13px;font-weight:600;"></span>
+      <div style="display:flex;gap:0.6em;align-items:center;flex-wrap:wrap;">
+        <select id="searchSortSelect" class="sorter-select" onchange="searchSortBySelect()" aria-label="Sort search results by">
+          <option value="views" selected>Sort: Views</option>
+          <option value="published">Sort: Date</option>
+          <option value="duration">Sort: Duration</option>
+        </select>
+        <button id="searchSortDirBtn" class="sorter-select" style="cursor:pointer;" onclick="searchToggleSortDir()" aria-label="Toggle sort direction">↓ Desc</button>
+        <input id="searchFilterInput" class="sorter-input sorter-search" placeholder="Filter results…" oninput="searchFilterVideos()">
+        <button id="searchMoreBtn" class="sorter-more" onclick="loadMoreSearch()" style="display:none">⏬ Load More Results</button>
+      </div>
+    </div>
+    <div class="fav-vid-list" id="searchList"></div>
+  </div>
+</div>
+
+<div id="tabTop" style="display:none">
+  <div class="subtitle">Top videos from kworb.net — all-time worldwide, the most-viewed music videos in the past 24h, videos trending worldwide right now, and the YouTube weekly chart. Pick a list below (click the active one to collapse).</div>
+  <div id="topStatusEl" class="sorter-status"></div>
+  <div class="top-subtabs">
+    <button class="top-subtab active" id="topSubWorld" onclick="topShowSub('world')">🌍 Worldwide</button>
+    <button class="top-subtab" id="topSubDaily" onclick="topShowSub('daily')">🔥 Daily</button>
+    <button class="top-subtab" id="topSubTrending" onclick="topShowSub('trending')">📈 Trending</button>
+    <button class="top-subtab" id="topSubWeekly" onclick="topShowSub('weekly')">🗓 Weekly</button>
+  </div>
+  <div class="top-panels">
+    <div class="sorter-ctn" id="topWorldCtn" style="display:block;max-width:none;">
+      <div class="sorter-head">
+        <span id="topWorldCount" style="color:#ddd;font-size:13px;font-weight:600;"></span>
+        <div style="display:flex;gap:0.6em;align-items:center;flex-wrap:wrap;">
+          <select class="sorter-select" id="topWorldSort" onchange="topSortBySelect('world')" aria-label="Sort worldwide videos by">
+            <option value="views" selected>Sort: Views</option>
+            <option value="title">Sort: Title</option>
+            <option value="duration">Sort: Duration</option>
+            <option value="published">Sort: Date</option>
+          </select>
+          <button class="sorter-select" id="topWorldDir" style="cursor:pointer;" onclick="topToggleDir('world')" aria-label="Toggle sort direction">↓ Desc</button>
+          <input class="sorter-input sorter-search" id="topWorldFilter" placeholder="Filter results…" oninput="topFilter('world')">
+        </div>
+      </div>
+      <div class="fav-vid-list" id="topWorldList"><span style="color:#555;font-size:13px;">Loading…</span></div>
+    </div>
+    <div class="sorter-ctn" id="topDailyCtn" style="display:none;max-width:none;">
+      <div class="sorter-head">
+        <span id="topDailyCount" style="color:#ddd;font-size:13px;font-weight:600;"></span>
+        <div style="display:flex;gap:0.6em;align-items:center;flex-wrap:wrap;">
+          <select class="sorter-select" id="topDailySort" onchange="topSortBySelect('daily')" aria-label="Sort daily videos by">
+            <option value="views" selected>Sort: Views</option>
+            <option value="title">Sort: Title</option>
+            <option value="duration">Sort: Duration</option>
+            <option value="published">Sort: Date</option>
+          </select>
+          <button class="sorter-select" id="topDailyDir" style="cursor:pointer;" onclick="topToggleDir('daily')" aria-label="Toggle sort direction">↓ Desc</button>
+          <input class="sorter-input sorter-search" id="topDailyFilter" placeholder="Filter results…" oninput="topFilter('daily')">
+        </div>
+      </div>
+      <div class="fav-vid-list" id="topDailyList"><span style="color:#555;font-size:13px;">Loading…</span></div>
+    </div>
+    <div class="sorter-ctn" id="topTrendingCtn" style="display:none;max-width:none;">
+      <div class="sorter-head">
+        <span id="topTrendingCount" style="color:#ddd;font-size:13px;font-weight:600;"></span>
+        <div style="display:flex;gap:0.6em;align-items:center;flex-wrap:wrap;">
+          <select class="sorter-select" id="topTrendingSort" onchange="topSortBySelect('trending')" aria-label="Sort trending videos by">
+            <option value="views" selected>Sort: Views</option>
+            <option value="title">Sort: Title</option>
+            <option value="duration">Sort: Duration</option>
+            <option value="published">Sort: Date</option>
+          </select>
+          <button class="sorter-select" id="topTrendingDir" style="cursor:pointer;" onclick="topToggleDir('trending')" aria-label="Toggle sort direction">↓ Desc</button>
+          <input class="sorter-input sorter-search" id="topTrendingFilter" placeholder="Filter results…" oninput="topFilter('trending')">
+        </div>
+      </div>
+      <div class="fav-vid-list" id="topTrendingList"><span style="color:#555;font-size:13px;">Loading…</span></div>
+    </div>
+    <div class="sorter-ctn" id="topWeeklyCtn" style="display:none;max-width:none;">
+      <div class="sorter-head">
+        <span id="topWeeklyCount" style="color:#ddd;font-size:13px;font-weight:600;"></span>
+        <div style="display:flex;gap:0.6em;align-items:center;flex-wrap:wrap;">
+          <select class="sorter-select" id="topWeeklySort" onchange="topSortBySelect('weekly')" aria-label="Sort weekly videos by">
+            <option value="views" selected>Sort: Views</option>
+            <option value="title">Sort: Title</option>
+            <option value="duration">Sort: Duration</option>
+            <option value="published">Sort: Date</option>
+          </select>
+          <button class="sorter-select" id="topWeeklyDir" style="cursor:pointer;" onclick="topToggleDir('weekly')" aria-label="Toggle sort direction">↓ Desc</button>
+          <input class="sorter-input sorter-search" id="topWeeklyFilter" placeholder="Filter results…" oninput="topFilter('weekly')">
+        </div>
+      </div>
+      <div class="fav-vid-list" id="topWeeklyList"><span style="color:#555;font-size:13px;">Loading…</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="tabFavs" style="display:none">
+  <div class="favs-panel">
+    <div class="sorter-head" style="margin-bottom:0.9em;">
+      <span style="color:#ddd;font-size:13px;font-weight:600;">❤ Favourite videos</span>
+      <span id="favVidCount" style="color:#777;font-size:11px;font-weight:500;">0</span>
+      <button class="row-btn" onclick="clearFavVideos()" style="color:#f87171;margin-left:auto;">🗑 Clear all</button>
+    </div>
+    <div class="fav-vid-list" id="favVidList"></div>
+    <div id="favVidEmpty" class="favs-empty" style="display:none;">No favourite videos yet — browse the 📺 Channel Videos tab and tap the ♡ on any video you like.</div>
+  </div>
+</div>
+
+<div class="watch-modal" id="watchModal" onclick="if(event.target===this)closeWatch()">
+  <div class="watch-box">
+    <button class="watch-close" onclick="closeWatch()">✕ Close</button>
+    <div id="playerHost" style="width:100%;aspect-ratio:16/9;"></div>
+  </div>
+</div>
+
+<div class="scroll-fab" id="scrollFab">
+  <button id="scrollUpBtn" onclick="scrollPage(-1)" title="Scroll up">🔼</button>
+  <button id="scrollDownBtn" onclick="scrollPage(1)" title="Scroll down">🔽</button>
+</div>
+
+<script type="text/x-server-plugin">
+// Shared lists, visible to all visitors: "Recent Conversions" and "Recent Played Videos".
+// State layout: two fixed regions, each [4 bytes uint32 length][UTF-16LE string bytes].
+//   [0, MID)      -> history JSON: [{videoId,title,format,date}, ...]
+//   [MID, end)    -> plays    JSON: [{videoId,title,channel,date}, ...]
+// Region sizes are derived from state.length, not hardcoded.
+const MID = Math.floor(state.length / 2);
+const MAX_HISTORY = 20;
+const MAX_PLAYS = 20;
+const RATE_LIMIT_MS = 8000;
+const lastAddByConn = new Map();
+const BLOCKED_WORDS = ["child","kid","dogs","petit","bed","church","hair","nails","rotina","minha","banho","anna","meu","yareli","canal","pelo","boys", "girls", "maria","ready","nude","naked","photo","photoshoot","photography","children", "baby","teen","teenager","teenage","unknown", "family","hitler","trump","baptism","baptized","doctrine","krushtenie","woke","homenaje","indoctrination","vlog","salah","yoga","pool","и","я","homophobia","nazi","hate crime","little girl","little boy","pedo","pedophile","cp","rape","loli","shota", "groomer", "diapers", "peeing", "rutina","routines","routine","daily","sex","sexy","pregnant","sexual","wedding","arrume","baño","ducha","shower","bath","prophecy","butt", "beach","sand", "bikini", "swimsuit","school","teacher", "feet", "foot", "niña", "niño", "islam", "god", "christ", "quran","putin"];
+function blockedText(s) {
+  if (typeof s !== "string" || !s) return false;
+  const low = s.toLowerCase();
+  return BLOCKED_WORDS.some(w => low.includes(w));
+}
+function isBlockedItem(it) {
+  return !!it && Object.values(it).some(v => typeof v === "string" && blockedText(v));
+}
+function cleanList(arr) {
+  return arr.filter(it => !isBlockedItem(it));
+}
+
+function readStateString(offset, cap) {
+  if (cap < 4) return "[]";
+  const len = state[offset] | (state[offset + 1] << 8) | (state[offset + 2] << 16) | (state[offset + 3] << 24);
+  if (len === 0 || len > cap - 4) return "[]";
+  let str = "";
+  for (let i = 0; i < len; i += 2) {
+    str += String.fromCharCode(state[offset + 4 + i] | (state[offset + 4 + i + 1] << 8));
+  }
+  return str;
+}
+
+function writeStateString(str, offset, cap) {
+  const maxChars = Math.floor((cap - 4) / 2);
+  if (str.length > maxChars) str = str.substring(0, maxChars);
+  const actualLen = str.length * 2;
+  state[offset] = actualLen & 0xFF;
+  state[offset + 1] = (actualLen >> 8) & 0xFF;
+  state[offset + 2] = (actualLen >> 16) & 0xFF;
+  state[offset + 3] = (actualLen >> 24) & 0xFF;
+  for (let i = 0; i < str.length; i++) {
+    const c = str.charCodeAt(i);
+    state[offset + 4 + i * 2] = c & 0xFF;
+    state[offset + 4 + i * 2 + 1] = (c >> 8) & 0xFF;
+  }
+}
+
+function parseList(str) {
+  try { const a = JSON.parse(str); return Array.isArray(a) ? a : []; } catch(e) { return []; }
+}
+
+self.onopen = ({conn}) => {
+  conn.subscribe("history");
+  conn.subscribe("plays");
+};
+
+self.rpc = {
+  getHistory({conn}, data) {
+    return JSON.stringify({ t: "h", d: cleanList(parseList(readStateString(0, MID))) });
+  },
+  getPlays({conn}, data) {
+    return JSON.stringify({ t: "p", d: cleanList(parseList(readStateString(MID, state.length - MID))) });
+  },
+  addConversion({conn}, data) {
+    const now = Date.now();
+    const last = lastAddByConn.get(conn.id) || 0;
+    if (now - last < RATE_LIMIT_MS) return '{"error":"rate_limited"}';
+    lastAddByConn.set(conn.id, now);
+
+    let item;
+    try { item = JSON.parse(data); } catch(e) { return '{"error":"bad_data"}'; }
+    if (!item || typeof item.videoId !== "string" || item.videoId.length > 20) return '{"error":"bad_data"}';
+    if (typeof item.title !== "string" || item.title.length > 200) return '{"error":"bad_data"}';
+    if (typeof item.format !== "string" || !/^[a-z0-9]{2,5}$/.test(item.format)) item.format = "mp3";
+    if (isBlockedItem(item)) return '{"error":"blocked"}';
+
+    let history = cleanList(parseList(readStateString(0, MID)));
+    history = history.filter(h => h.videoId !== item.videoId);
+    history.unshift({ videoId: item.videoId, title: item.title, format: item.format, date: item.date || now });
+    if (history.length > MAX_HISTORY) history = history.slice(0, MAX_HISTORY);
+
+    writeStateString(JSON.stringify(history), 0, MID);
+    pubsub.publish("history", JSON.stringify({ t: "h", d: history }));
+    return '{"ok":true}';
+  },
+  addPlay({conn}, data) {
+    const now = Date.now();
+    const last = lastAddByConn.get(conn.id) || 0;
+    if (now - last < RATE_LIMIT_MS) return '{"error":"rate_limited"}';
+    lastAddByConn.set(conn.id, now);
+
+    let item;
+    try { item = JSON.parse(data); } catch(e) { return '{"error":"bad_data"}'; }
+    if (!item || typeof item.videoId !== "string" || item.videoId.length > 20) return '{"error":"bad_data"}';
+    if (typeof item.title !== "string" || item.title.length > 200) return '{"error":"bad_data"}';
+    if (typeof item.channel !== "string" || item.channel.length > 100) item.channel = "";
+    if (isBlockedItem(item)) return '{"error":"blocked"}';
+
+    let plays = cleanList(parseList(readStateString(MID, state.length - MID)));
+    plays = plays.filter(p => p.videoId !== item.videoId);
+    plays.unshift({ videoId: item.videoId, title: item.title, channel: item.channel, date: item.date || now });
+    if (plays.length > MAX_PLAYS) plays = plays.slice(0, MAX_PLAYS);
+
+    writeStateString(JSON.stringify(plays), MID, state.length - MID);
+    pubsub.publish("plays", JSON.stringify({ t: "p", d: plays }));
+    return '{"ok":true}';
+  }
+};
+
+self.onclose = ({conn}) => {
+  lastAddByConn.delete(conn.id);
+};
+</script>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script type="module">
+function extractVideoId(input) {
+  if (!input) return null;
+  input = input.trim();
+  const srcMatch = input.match(/src\s*=\s*["']([^"']+)["']/i);
+  if (srcMatch) input = srcMatch[1];
+  let m = input.match(/youtu\.be\/([A-Za-z0-9_-]{11})/);
+  if (m) return m[1];
+  m = input.match(/(?:watch\?v=|embed\/|shorts\/|live\/)([A-Za-z0-9_-]{11})/);
+  if (m) return m[1];
+  if (/^[A-Za-z0-9_-]{11}$/.test(input)) return input;
+  return null;
+}
+
+async function loaderToConvert(videoId, format, onProgress) {
+  const ytUrl = "https://www.youtube.com/watch?v=" + videoId;
+  let init;
+  try {
+    init = await root.superFetch("https://loader.to/ajax/download.php?format=" + (format || "mp3") + "&url=" + encodeURIComponent(ytUrl) + "&_=" + Date.now()).then(r => r.json());
+  } catch (e) {
+    throw new Error("Couldn't reach the conversion service. Try again in a moment.");
+  }
+  if (!init || !init.success) {
+    const msg = (init && (init.text || init.message)) || "Conversion service rejected this video.";
+    throw new Error(String(msg).substring(0, 300));
+  }
+  const title = (init.title || "Unknown").trim() || "YouTube MP3";
+  const progressUrl = init.progress_url;
+  if (!progressUrl) throw new Error("Conversion service didn't start a job. Try again.");
+
+  let lastText = "";
+  for (let i = 0; i < 80; i++) {
+    await new Promise(r => setTimeout(r, 3000));
+    let poll;
+    try {
+      poll = await root.superFetch(progressUrl + "&_=" + Date.now()).then(r => r.json());
+    } catch (e) { continue; }
+
+    if (poll && poll.success && poll.download_url) {
+      if (onProgress) onProgress(1, "Downloading file");
+      const dlResp = await root.superFetch(poll.download_url);
+      const arrayBuf = await dlResp.arrayBuffer();
+      return { title, arrayBuffer: arrayBuf };
+    }
+
+    if (poll && !poll.success && (poll.progress >= 1000 || /unavailable|removed|error|failed|copyright|not found|invalid/i.test(poll.text || ""))) {
+      throw new Error(String(poll.text || "Conversion failed for this video.").substring(0, 300));
+    }
+
+    const txt = (poll && poll.text) || "";
+    const pct = (poll && typeof poll.progress === "number" && poll.progress > 0 && poll.progress < 1000) ? Math.min(poll.progress, 100) : 0;
+    if (onProgress && txt && txt !== lastText) {
+      lastText = txt;
+      onProgress(pct / 100 * 0.9, txt);
+    }
+  }
+  throw new Error("Conversion timed out. Try again in a moment.");
+}
+
+function sanitizeFilename(name, ext) {
+  return (name || "media").replace(/[<>:"\/\\|?*]/g, "_").substring(0, 80);
+}
+
+let currentBlobUrl = null;
+function revokeBlobUrl() {
+  if (currentBlobUrl) { URL.revokeObjectURL(currentBlobUrl); currentBlobUrl = null; }
+}
+
+window.startConvert = async function() {
+  const input = document.getElementById("inputArea").value;
+  const statusEl = document.getElementById("statusEl");
+  const progressCtn = document.getElementById("progressCtn");
+  const progressBar = document.getElementById("progressBar");
+  const resultCtn = document.getElementById("resultCtn");
+  const thumbCtn = document.getElementById("thumbCtn");
+  const convertBtn = document.getElementById("convertBtn");
+
+  resultCtn.style.display = "none";
+  thumbCtn.style.display = "none";
+
+  const videoId = extractVideoId(input);
+  if (!videoId) { statusEl.innerHTML = "⚠️ Could not find a valid YouTube video ID."; return; }
+  currentVideo = { id: videoId, title: "" };
+  updateFavCurrentBtn();
+
+  convertBtn.disabled = true;
+  progressCtn.style.display = "block";
+  progressBar.style.width = "2%";
+
+  try {
+    document.getElementById("thumbImg").src = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+    document.getElementById("thumbImg").onerror = function() { this.style.display = "none"; };
+    document.getElementById("thumbTitle").textContent = "";
+    document.getElementById("thumbAuthor").textContent = "";
+    thumbCtn.style.display = "block";
+
+    statusEl.innerHTML = '<span class="loading-spinner"></span>Initializing conversion…';
+    progressBar.style.width = "5%";
+
+    const result = await loaderToConvert(videoId, selectedFormat, (p, text) => {
+      progressBar.style.width = (5 + p * 85) + "%";
+      if (text) statusEl.innerHTML = '<span class="loading-spinner"></span>' + escapeHtml(text) + "…";
+    });
+
+    document.getElementById("thumbTitle").textContent = result.title;
+    document.getElementById("thumbAuthor").textContent = "";
+    currentVideo.title = result.title;
+    updateFavCurrentBtn();
+    thumbCtn.style.display = "block";
+
+    const finfo = fmtInfo(selectedFormat);
+    const isVideo = finfo.type === "video";
+    const blob = new Blob([result.arrayBuffer], { type: finfo.mime });
+    revokeBlobUrl();
+    const blobUrl = URL.createObjectURL(blob);
+    currentBlobUrl = blobUrl;
+    progressBar.style.width = "100%";
+    statusEl.innerHTML = "✅ Done!";
+    const audioEl = document.getElementById("audioPlayer");
+    const videoEl = document.getElementById("videoPlayer");
+    audioEl.pause();
+    videoEl.pause();
+    audioEl.style.display = isVideo ? "none" : "";
+    videoEl.style.display = isVideo ? "" : "none";
+    audioEl.src = isVideo ? "" : blobUrl;
+    videoEl.src = isVideo ? blobUrl : "";
+    const dl = document.getElementById("downloadLink");
+    dl.href = blobUrl;
+    dl.download = sanitizeFilename(result.title, finfo.ext) + "." + finfo.ext;
+    dl.textContent = "💾 Download " + finfo.label;
+    document.getElementById("fileInfo").textContent =
+      `Size: ${(blob.size/1024/1024).toFixed(2)} MB · ${finfo.label}`;
+    resultCtn.style.display = "block";
+
+    sendToServer(videoId, result.title, selectedFormat);
+  } catch (err) {
+    statusEl.innerHTML = "❌ " + escapeHtml(err.message || "Conversion failed. Try again.");
+    progressCtn.style.display = "none";
+  } finally {
+    convertBtn.disabled = false;
+  }
+};
+
+function clearAll() {
+  revokeBlobUrl();
+  document.getElementById("inputArea").value = "";
+  document.getElementById("statusEl").innerHTML = "";
+  document.getElementById("progressCtn").style.display = "none";
+  document.getElementById("resultCtn").style.display = "none";
+  document.getElementById("thumbCtn").style.display = "none";
+  document.getElementById("audioPlayer").removeAttribute("src");
+  document.getElementById("audioPlayer").style.display = "";
+  document.getElementById("videoPlayer").removeAttribute("src");
+  document.getElementById("videoPlayer").style.display = "none";
+  document.getElementById("downloadLink").removeAttribute("href");
+  currentVideo = null;
+  updateFavCurrentBtn();
+}
+
+window.clearAll = clearAll;
+
+let selectedFormat = "mp3";
+const FORMATS = {
+  mp3:   { label: "MP3",         type: "audio", ext: "mp3",  mime: "audio/mpeg" },
+  m4a:   { label: "M4A",         type: "audio", ext: "m4a",  mime: "audio/mp4" },
+  aac:   { label: "AAC",         type: "audio", ext: "aac",  mime: "audio/aac" },
+  flac:  { label: "FLAC",        type: "audio", ext: "flac", mime: "audio/flac" },
+  opus:  { label: "OPUS",        type: "audio", ext: "opus", mime: "audio/ogg" },
+  ogg:   { label: "OGG",         type: "audio", ext: "ogg",  mime: "audio/ogg" },
+  wav:   { label: "WAV",         type: "audio", ext: "wav",  mime: "audio/wav" },
+  webm:  { label: "WEBM",        type: "audio", ext: "webm", mime: "audio/webm" },
+  "144": { label: "MP4 144p",    type: "video", ext: "mp4",  mime: "video/mp4" },
+  "240": { label: "MP4 240p",    type: "video", ext: "mp4",  mime: "video/mp4" },
+  "360": { label: "MP4 360p",    type: "video", ext: "mp4",  mime: "video/mp4" },
+  "480": { label: "MP4 480p",    type: "video", ext: "mp4",  mime: "video/mp4" },
+  "720": { label: "MP4 720p",    type: "video", ext: "mp4",  mime: "video/mp4" },
+  "1080": { label: "MP4 1080p",  type: "video", ext: "mp4",  mime: "video/mp4" },
+  "1440": { label: "MP4 1440p",  type: "video", ext: "mp4",  mime: "video/mp4" },
+  "4k":  { label: "MP4 4K",      type: "video", ext: "mp4",  mime: "video/mp4" }
+};
+function fmtInfo(f) { return FORMATS[f] || { label: String(f).toUpperCase(), type: "audio", ext: String(f), mime: "audio/mpeg" }; }
+function setFormat(f) {
+  selectedFormat = f;
+  const info = fmtInfo(f);
+  const sel = document.getElementById("formatSelect");
+  if (sel) sel.value = f;
+  const btn = document.getElementById("convertBtn");
+  if (btn) btn.textContent = "⬇ Convert to " + info.label;
+}
+window.setFormat = setFormat;
+
+// ── Channel Video Sorter (native, via YouTube's browse API) ──
+let videoList = [];
+let videoSortKey = "views";
+let videoSortDir = -1;
+let videoFilter = "";
+let sorterLoaded = false;
+let nextContinuationToken = null;
+let currentChannelTitle = "";
+const INNERTUBE_KEY = "AIzaSyAO_FJ2SlqU8Q4STEHLGCilw_Y9_11qcW8";
+const VIDEOS_PARAMS = "EgZ2aWRlb3PyBgQKAjoA";
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function jsAttr(v) {
+  return escapeHtml(JSON.stringify(String(v ?? "")));
+}
+function parseCount(str) {
+  const m = String(str || "").match(/([\d.,]+)\s*([KMB])?/i);
+  if (!m) return 0;
+  let n = parseFloat(m[1].replace(/,/g, ""));
+  if (isNaN(n)) return 0;
+  const mult = ({ K: 1e3, M: 1e6, B: 1e9 })[(m[2] || "").toUpperCase()];
+  return Math.round(n * (mult || 1));
+}
+function parseDuration(str) {
+  const parts = String(str || "").split(":").map(Number);
+  if (parts.some(isNaN)) return 0;
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  return parts[0] || 0;
+}
+function fmtDuration(sec) {
+  if (!sec) return "—";
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  return (h ? h + ":" : "") + String(m).padStart(h ? 2 : 1, "0") + ":" + String(s).padStart(2, "0");
+}
+function fmtViews(n) {
+  if (n >= 1e9) return (n / 1e9).toFixed(1).replace(/\.0$/, "") + "B";
+  if (n >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M";
+  if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K";
+  return String(n);
+}
+const REL_UNITS = { second: 1, seconds: 1, minute: 60, minutes: 60, hour: 3600, hours: 3600, day: 86400, days: 86400, week: 604800, weeks: 604800, month: 2629800, months: 2629800, year: 31557600, years: 31557600 };
+function friendlyErr(e, fallback) {
+  const m = String((e && e.message) || e || "");
+  if (/failed to fetch|networkerror|load failed|network request failed/i.test(m)) {
+    return "Couldn't reach YouTube from here (network blocked). Check your connection and try again in a moment.";
+  }
+  return m || fallback;
+}
+function parsePublished(str) {
+  const m = String(str || "").match(/([\d.]+)\s+(\w+)\s+ago/i);
+  if (!m) return 0;
+  const mult = REL_UNITS[m[2].toLowerCase()] || 0;
+  return Date.now() - parseFloat(m[1]) * mult * 1000;
+}
+
+async function innerTubeBrowse(payload) {
+  const r = await root.superFetch("https://www.youtube.com/youtubei/v1/browse?key=" + INNERTUBE_KEY + "&prettyPrint=false", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(Object.assign({ context: { client: { clientName: "WEB", clientVersion: "2.20260701.00.00", hl: "en", gl: "US" } } }, payload))
+  });
+  return await r.json();
+}
+
+function findChannelIdInSearch(j, handle) {
+  const channels = [];
+  function walk(o, depth) {
+    if (!o || typeof o !== "object" || depth > 10 || channels.length > 8) return;
+    if (o.channelRenderer && o.channelRenderer.channelId) {
+      channels.push(o.channelRenderer);
+      return;
+    }
+    for (const k of Object.keys(o)) {
+      const v = o[k];
+      if (v && typeof v === "object") {
+        if (Array.isArray(v)) { for (const x of v) walk(x, depth + 1); }
+        else walk(v, depth + 1);
+      }
+      if (channels.length > 8) return;
+    }
+  }
+  walk(j, 0);
+  if (!channels.length) return null;
+  if (handle) {
+    const want = ("@" + handle).toLowerCase();
+    for (const c of channels) {
+      const canon = (c.navigationEndpoint && c.navigationEndpoint.browseEndpoint && c.navigationEndpoint.browseEndpoint.canonicalBaseUrl) || "";
+      const sub = (c.subscriberCountText && c.subscriberCountText.simpleText) || "";
+      if (canon.toLowerCase() === want || sub.toLowerCase() === want) return c.channelId;
+    }
+  }
+  return channels[0].channelId;
+}
+
+async function resolveChannelId(input) {
+  input = (input || "").trim();
+  if (!input) return null;
+  const direct = input.match(/(UC[\w-]{22})/);
+  if (direct) return direct[1];
+  // Known shorthand names (same map the preset chips use).
+  try {
+    if (typeof CHANNEL_ALIASES === "object" && CHANNEL_ALIASES) {
+      const hit = CHANNEL_ALIASES[input] || CHANNEL_ALIASES[input.toLowerCase()];
+      if (hit) { const m2 = String(hit).match(/(UC[\w-]{22})/); if (m2) return m2[1]; }
+    }
+  } catch (e) {}
+  let handle = (input.match(/@([\w.\-]+)/) || [])[1] || null;
+  let plain = input.replace(/^https?:\/\/(www\.)?youtube\.com\//i, "").replace(/^https?:\/\/youtu\.be\//i, "").replace(/^\/+/, "");
+  plain = plain.replace(/^(channel|c|user|@)\//i, "").split(/[\/?#\s]/)[0].trim().replace(/^@/, "");
+  if (!handle && plain && plain.length <= 60 && !/\s/.test(input)) handle = plain;
+  const queries = [];
+  if (handle) { queries.push("@" + handle); if (handle !== plain) queries.push(handle); }
+  else if (plain) queries.push(plain);
+  if (!queries.length) queries.push(input);
+  // Primary: resolve via the InnerTube search API (fetching the
+  // youtube.com/@handle HTML page is blocked, so don't rely on it).
+  // NOTE: a plain search doesn't always include a channel card (e.g.
+  // "@taylorswift" returns only videos), so also retry with the
+  // channel-type filter (EgIQAg) which returns channels only.
+  for (const q of queries) {
+    try {
+      const j = await innerTubeSearch({ query: q });
+      const id = findChannelIdInSearch(j, handle);
+      if (id) return id;
+    } catch (e) {}
+    try {
+      const j = await innerTubeSearch({ query: q, params: "EgIQAg" });
+      const id = findChannelIdInSearch(j, handle);
+      if (id) return id;
+    } catch (e) {}
+  }
+  // Last resort: classic HTML scrape (may fail — never let it throw
+  // a raw "Failed to fetch" up to the UI).
+  try {
+    let path = handle ? "@" + handle : plain || input;
+    path = String(path).replace(/^\/+/, "");
+    const html = await root.superFetch("https://www.youtube.com/" + path).then(r => r.text());
+    let id = (html.match(/"channelId":"(UC[\w-]{22})"/) || [])[1];
+    if (!id) id = (html.match(/itemprop="identifier" content="(UC[\w-]{22})"/) || [])[1];
+    if (!id) id = (html.match(/\/channel\/(UC[\w-]{22})/) || [])[1];
+    return id || null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function getContinuationToken(item) {
+  if (item && item.continuationItemRenderer && item.continuationItemRenderer.continuationEndpoint && item.continuationItemRenderer.continuationEndpoint.continuationCommand) {
+    return item.continuationItemRenderer.continuationEndpoint.continuationCommand.token;
+  }
+  return null;
+}
+
+function extractVideos(j) {
+  const out = [];
+  let continuationToken = null;
+  let channelTitle = null;
+  if (j.metadata && j.metadata.channelMetadataRenderer) channelTitle = j.metadata.channelMetadataRenderer.title;
+  let items = [];
+  const tabs = j.contents && j.contents.twoColumnBrowseResultsRenderer && j.contents.twoColumnBrowseResultsRenderer.tabs;
+  if (tabs) {
+    for (const t of tabs) {
+      const content = ((t.tabRenderer || t.tabItemRenderer || {}).content || {});
+      if (content.richGridRenderer) {
+        items = content.richGridRenderer.contents || [];
+        const conts = content.richGridRenderer.continuations || [];
+        if (conts[0] && conts[0].nextContinuationData) continuationToken = conts[0].nextContinuationData.continuation;
+        if (!continuationToken) continuationToken = getContinuationToken(items[items.length - 1]);
+        break;
+      }
+    }
+  }
+  for (const a of (j.onResponseReceivedActions || [])) {
+    const ai = a.appendContinuationItemsAction;
+    if (!ai) continue;
+    items = items.concat(ai.continuationItems || []);
+    const last = ai.continuationItems && ai.continuationItems[ai.continuationItems.length - 1];
+    if (last) continuationToken = getContinuationToken(last);
+  }
+  const seen = new Set();
+  for (const it of items) {
+    const content = (it.richItemRenderer && it.richItemRenderer.content) || it;
+    let id = null, title = "", meta = "", dur = "";
+    const luv = content.lockupViewModel;
+    if (luv) {
+      id = luv.contentId;
+      const mvm = luv.metadata && luv.metadata.lockupMetadataViewModel;
+      if (mvm) {
+        title = (mvm.title && mvm.title.content) || "";
+        const cmvm = mvm.metadata && mvm.metadata.contentMetadataViewModel;
+        if (cmvm) meta = (cmvm.metadataRows || []).map(row => (row.metadataParts || []).map(p => (p.text && p.text.content) || p.text || "").join(" • ")).join(" • ");
+      }
+      const overlays = luv.contentImage && luv.contentImage.thumbnailViewModel && luv.contentImage.thumbnailViewModel.overlays;
+      if (overlays) {
+        for (const o of overlays) {
+          const badges = o.thumbnailBottomOverlayViewModel && o.thumbnailBottomOverlayViewModel.badges;
+          if (badges && badges[0]) {
+            const t = badges[0].thumbnailBadgeViewModel ? badges[0].thumbnailBadgeViewModel.text : (badges[0].text || "");
+            if (t) { dur = t; break; }
+          }
+        }
+      }
+    } else if (content.videoRenderer) {
+      const vr = content.videoRenderer;
+      id = vr.videoId;
+      title = (vr.title && vr.title.runs ? vr.title.runs.map(r => r.text).join("") : "") || "";
+      const viewsTxt = (vr.shortViewCountText && vr.shortViewCountText.simpleText) || (vr.viewCountText && vr.viewCountText.simpleText) || "";
+      meta = [viewsTxt, (vr.publishedTimeText && vr.publishedTimeText.simpleText) || ""].filter(Boolean).join(" • ");
+      dur = (vr.lengthText && vr.lengthText.simpleText) || "";
+    }
+    if (id && /^[\w-]{11}$/.test(id) && !seen.has(id)) {
+      seen.add(id);
+      out.push({ id, title: title || "(untitled)", meta, views: parseCount(meta), duration: parseDuration(dur), publishedMs: parsePublished(meta) });
+    }
+  }
+  return { videos: out, continuationToken, channelTitle };
+}
+
+async function findVideos() {
+  const inputEl = document.getElementById("channelInput");
+  const statusEl = document.getElementById("sorterStatusEl");
+  const ctn = document.getElementById("sorterCtn");
+  const btn = document.getElementById("findVideosBtn");
+  const raw = inputEl.value.trim();
+  if (!raw) { statusEl.innerHTML = "Enter a channel name or URL."; return; }
+  btn.disabled = true;
+  ctn.style.display = "none";
+  statusEl.innerHTML = '<span class="loading-spinner"></span>Resolving channel…';
+  try {
+    const channelId = await resolveChannelId(raw);
+    if (!channelId) throw new Error("Couldn't find that channel. Try pasting the full channel URL (with /channel/UC… or /@handle).");
+    videoList = [];
+    currentChannelTitle = raw;
+    nextContinuationToken = null;
+    let j;
+    try {
+      j = await innerTubeBrowse({ browseId: channelId, params: VIDEOS_PARAMS });
+    } catch (e) {
+      throw new Error(friendlyErr(e, "YouTube rejected the request. Try again in a moment."));
+    }
+    const { videos, continuationToken, channelTitle: ct } = extractVideos(j);
+    if (ct) currentChannelTitle = ct;
+    videoList = videoList.concat(videos);
+    nextContinuationToken = continuationToken;
+    if (!videoList.length) throw new Error("No videos found for that channel.");
+    videoSortKey = "views"; videoSortDir = -1; videoFilter = "";
+    document.getElementById("sorterSortSelect").value = "views";
+    updateSortDirBtn();
+    document.getElementById("sorterSearchInput").value = "";
+    document.getElementById("sorterCountEl").textContent = videoList.length + " videos · " + currentChannelTitle;
+    renderVideos();
+    ctn.style.display = "block";
+    const moreBtn = document.getElementById("loadMoreBtn");
+    moreBtn.disabled = false;
+    moreBtn.innerHTML = "⏬ Load More Videos";
+    moreBtn.style.display = nextContinuationToken ? "" : "none";
+    statusEl.innerHTML = nextContinuationToken
+      ? "✅ Loaded " + videoList.length + " videos so far — click “Load More Videos” for the next page."
+      : "✅ Loaded all " + videoList.length + " videos.";
+  } catch (e) {
+    statusEl.innerHTML = "❌ " + escapeHtml(friendlyErr(e, "Failed to load channel videos."));
+  } finally {
+    btn.disabled = false;
+    updateFavBtn();
+  }
+}
+
+async function loadMoreVideos() {
+  if (!nextContinuationToken) return;
+  const statusEl = document.getElementById("sorterStatusEl");
+  const moreBtn = document.getElementById("loadMoreBtn");
+  moreBtn.disabled = true;
+  moreBtn.innerHTML = '<span class="loading-spinner"></span>Loading…';
+  try {
+    const j = await innerTubeBrowse({ continuation: nextContinuationToken });
+    const { videos, continuationToken } = extractVideos(j);
+    videoList = videoList.concat(videos);
+    nextContinuationToken = continuationToken;
+    document.getElementById("sorterCountEl").textContent = videoList.length + " videos · " + currentChannelTitle;
+    renderVideos();
+    moreBtn.disabled = false;
+    moreBtn.innerHTML = "⏬ Load More Videos";
+    moreBtn.style.display = nextContinuationToken ? "" : "none";
+    statusEl.innerHTML = nextContinuationToken
+      ? "✅ " + videoList.length + " videos loaded so far."
+      : "✅ All " + videoList.length + " videos loaded.";
+  } catch (e) {
+    moreBtn.disabled = false;
+    moreBtn.innerHTML = "⏬ Load More Videos";
+    statusEl.innerHTML = "❌ Couldn't load more videos: " + escapeHtml(e.message || "try again in a moment.");
+  }
+}
+
+function sortedVideos() {
+  const filter = videoFilter;
+  const arr = videoList.filter(v => !filter || v.title.toLowerCase().includes(filter));
+  const dir = videoSortDir, key = videoSortKey;
+  arr.sort((a, b) => {
+    if (key === "title") {
+      const av = a.title.toLowerCase(), bv = b.title.toLowerCase();
+      return av < bv ? -dir : av > bv ? dir : 0;
+    }
+    if (key === "published") return (a.publishedMs - b.publishedMs) * dir;
+    return (a[key] - b[key]) * dir;
+  });
+  return arr;
+}
+
+function renderVideos() {
+  const body = document.getElementById("sorterBody");
+  body.innerHTML = sortedVideos().map(v => {
+    const pub = (v.meta.split("•").pop() || "").trim();
+    const meta = escapeHtml(fmtViews(v.views) + " views · " + fmtDuration(v.duration) + " · " + pub);
+    return `<tr>
+      <td><div class="vid-cell"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" loading="lazy" onclick="watchVideo('${v.id}',{title:${jsAttr(v.title)},channel:${jsAttr(currentChannelTitle)}})" title="Watch"><div class="vid-info"><a class="vid-title" title="Watch ${escapeHtml(v.title)}" onclick="watchVideo('${v.id}',{title:${jsAttr(v.title)},channel:${jsAttr(currentChannelTitle)}})">${escapeHtml(v.title)}</a><div class="vid-actions"><button class="row-btn" onclick="watchVideo('${v.id}',{title:${jsAttr(v.title)},channel:${jsAttr(currentChannelTitle)}})">▶ Watch</button><button class="row-btn" onclick="copyVideoLink('${v.id}')">📋 Copy Link</button><button class="row-btn convert" onclick="sendToConverter('${v.id}')">⬇ Convert</button><button class="row-btn favvid ${isFavVideo(v.id) ? "faved" : ""}" onclick="toggleFavVideo('${v.id}')" title="${isFavVideo(v.id) ? "Remove from favourites" : "Add to favourites"}">${isFavVideo(v.id) ? "♥" : "♡"}</button></div><div class="vid-meta">${meta}</div></div></div></td>
+      <td class="num">${fmtViews(v.views)}</td>
+      <td class="num">${fmtDuration(v.duration)}</td>
+      <td class="num">${escapeHtml(pub)}</td>
+    </tr>`;
+  }).join("");
+}
+
+function updateSortDirBtn() {
+  const btn = document.getElementById("sortDirBtn");
+  if (btn) btn.textContent = videoSortDir === -1 ? "↓ Desc" : "↑ Asc";
+}
+function toggleSortDir() {
+  videoSortDir = -videoSortDir;
+  updateSortDirBtn();
+  renderVideos();
+}
+function sortVideos(key) {
+  if (videoSortKey === key) videoSortDir = -videoSortDir;
+  else { videoSortKey = key; videoSortDir = key === "title" ? 1 : -1; }
+  updateSortDirBtn();
+  renderVideos();
+}
+function sortBySelect() {
+  const v = document.getElementById("sorterSortSelect").value;
+  videoSortKey = v;
+  videoSortDir = v === "title" ? 1 : -1;
+  updateSortDirBtn();
+  renderVideos();
+}
+function filterVideos() {
+  videoFilter = document.getElementById("sorterSearchInput").value.trim().toLowerCase();
+  renderVideos();
+}
+window.findVideos = findVideos;
+window.loadMoreVideos = loadMoreVideos;
+window.sortVideos = sortVideos;
+window.sortBySelect = sortBySelect;
+window.toggleSortDir = toggleSortDir;
+window.filterVideos = filterVideos;
+
+// ── YouTube Search (query-based, like a search engine) ──
+const PIPE_INSTANCES = [
+  "https://api.piped.private.coffee",
+  "https://pipedapi.kavin.rocks",
+  "https://api.piped.projectsegfau.lt"
+];
+const SEARCH_PAGE_SIZE = 20;
+let searchList = [];
+let searchSource = "youtube";
+let searchContinuationToken = null;
+let searchPipedNextpage = null;
+let searchSortKey = "views";
+let searchSortDir = -1;
+let searchFilter = "";
+
+async function innerTubeSearch(payload) {
+  const r = await root.superFetch("https://www.youtube.com/youtubei/v1/search?key=" + INNERTUBE_KEY + "&prettyPrint=false", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(Object.assign({ context: { client: { clientName: "WEB", clientVersion: "2.20260701.00.00", hl: "en", gl: "US" } } }, payload))
+  });
+  return await r.json();
+}
+
+function extractSearchResults(j) {
+  const out = [];
+  let continuationToken = null;
+  let items = [];
+  const sec = j.contents && j.contents.twoColumnSearchResultsRenderer && j.contents.twoColumnSearchResultsRenderer.primaryContents;
+  if (sec && sec.sectionListRenderer) {
+    if (sec.sectionListRenderer.contents) {
+      for (const s of sec.sectionListRenderer.contents) {
+        if (s.itemSectionRenderer && s.itemSectionRenderer.contents) items = items.concat(s.itemSectionRenderer.contents);
+      }
+    }
+    const conts = sec.sectionListRenderer.continuations || [];
+    if (conts[0] && conts[0].nextContinuationData) continuationToken = conts[0].nextContinuationData.continuation;
+  }
+  for (const it of items) {
+    const content = (it.richItemRenderer && it.richItemRenderer.content) || it;
+    const vr = content.videoRenderer;
+    const luv = content.lockupViewModel;
+    let id = null, title = "", meta = "", dur = "", channel = "", publishedText = "";
+    if (luv) {
+      id = luv.contentId;
+      const mvm = luv.metadata && luv.metadata.lockupMetadataViewModel;
+      if (mvm) {
+        title = (mvm.title && mvm.title.content) || "";
+        const cmvm = mvm.metadata && mvm.metadata.contentMetadataViewModel;
+        if (cmvm) meta = (cmvm.metadataRows || []).map(row => (row.metadataParts || []).map(p => (p.text && p.text.content) || p.text || "").join(" • ")).join(" • ");
+      }
+      const overlays = luv.contentImage && luv.contentImage.thumbnailViewModel && luv.contentImage.thumbnailViewModel.overlays;
+      if (overlays) for (const o of overlays) {
+        const badges = o.thumbnailBottomOverlayViewModel && o.thumbnailBottomOverlayViewModel.badges;
+        if (badges && badges[0]) { const t = badges[0].thumbnailBadgeViewModel ? badges[0].thumbnailBadgeViewModel.text : (badges[0].text || ""); if (t) { dur = t; break; } }
+      }
+    } else if (vr) {
+      id = vr.videoId;
+      title = (vr.title && vr.title.runs ? vr.title.runs.map(r => r.text).join("") : "") || "";
+      const viewsTxt = (vr.shortViewCountText && (vr.shortViewCountText.simpleText || (vr.shortViewCountText.runs || []).map(r => r.text).join(""))) || (vr.viewCountText && vr.viewCountText.simpleText) || "";
+      const pubTxt = (vr.publishedTimeText && (vr.publishedTimeText.simpleText || (vr.publishedTimeText.runs || []).map(r => r.text).join(""))) || "";
+      meta = [viewsTxt, pubTxt].filter(Boolean).join(" • ");
+      publishedText = pubTxt;
+      dur = (vr.lengthText && vr.lengthText.simpleText) || "";
+      if (vr.ownerText && vr.ownerText.runs && vr.ownerText.runs[0]) channel = vr.ownerText.runs[0].text;
+    }
+    if (id && /^[\w-]{11}$/.test(id)) {
+      out.push({ id, title: title || "(untitled)", meta, views: parseCount(meta), duration: parseDuration(dur), publishedMs: parsePublished(meta), publishedText: publishedText, channel });
+    }
+  }
+  return { items: out, continuationToken };
+}
+
+async function pipedSearchPage(query, nextpage) {
+  for (const base of PIPE_INSTANCES) {
+    try {
+      let url = base + "/search?filter=videos&q=" + encodeURIComponent(query);
+      if (nextpage) url += "&nextpage=" + encodeURIComponent(nextpage);
+      const resp = await root.superFetch(url);
+      const j = await resp.json();
+      const arr = Array.isArray(j) ? j : (j.items || j.results || []);
+      const items = [];
+      for (const v of arr) {
+        const m = (v.url || "").match(/[?&]v=([A-Za-z0-9_-]{11})/);
+        if (!m || !v.title) continue;
+        items.push({ id: m[1], title: v.title, meta: "", views: Number(v.views) || 0, duration: Number(v.duration) || 0, publishedMs: parsePublished(v.uploaded || "") || (v.uploadedDate ? Date.parse(v.uploadedDate) || 0 : 0), publishedText: v.uploaded || (v.uploadedDate ? String(v.uploadedDate).slice(0, 10) : ""), channel: v.uploaderName || "" });
+      }
+      if (items.length) return { items, nextpage: j.nextpage || null };
+    } catch (e) {}
+  }
+  return null;
+}
+
+function searchHasMore() {
+  if (searchSource === "piped") return !!searchPipedNextpage;
+  return !!searchContinuationToken || searchList.length > 0;
+}
+
+function updateSearchMoreBtn() {
+  const moreBtn = document.getElementById("searchMoreBtn");
+  if (!moreBtn) return;
+  moreBtn.style.display = searchHasMore() ? "" : "none";
+  moreBtn.disabled = false;
+  moreBtn.innerHTML = "⏬ Load More Results";
+}
+
+let recentSearches = [];
+try { recentSearches = JSON.parse(localStorage.getItem("ytvtRecentSearches") || "[]"); } catch (e) { recentSearches = []; }
+function saveRecentSearches() {
+  localStorage.setItem("ytvtRecentSearches", JSON.stringify(recentSearches));
+  renderRecentSearches();
+}
+function renderRecentSearches() {
+  const ctn = document.getElementById("recentSearchCtn");
+  if (!ctn) return;
+  const shown = recentSearches.slice(0, 5);
+  ctn.style.display = shown.length ? "flex" : "none";
+  ctn.innerHTML = "<span>Recent:</span> " + shown.map(q => `<button class="recent-chip" data-q="${escapeHtml(q)}" onclick="useRecentSearch(this)">${escapeHtml(q)}</button>`).join(" ");
+}
+function useRecentSearch(btn) {
+  document.getElementById("searchInput").value = btn.dataset.q;
+  doSearch();
+}
+window.useRecentSearch = useRecentSearch;
+
+async function doSearch() {
+  const q = document.getElementById("searchInput").value.trim();
+  const statusEl = document.getElementById("searchStatusEl");
+  const ctn = document.getElementById("searchCtn");
+  const btn = document.getElementById("searchBtn");
+  if (!q) { statusEl.innerHTML = "Type something to search for."; return; }
+  btn.disabled = true;
+  ctn.style.display = "none";
+  statusEl.innerHTML = '<span class="loading-spinner"></span>Searching YouTube for “' + escapeHtml(q) + '”…';
+  try {
+    searchList = [];
+    searchContinuationToken = null;
+    searchPipedNextpage = null;
+    searchSource = "youtube";
+    let items = null;
+    try {
+      const j = await innerTubeSearch({ query: q });
+      const parsed = extractSearchResults(j);
+      if (parsed.items && parsed.items.length) {
+        items = parsed.items.slice(0, SEARCH_PAGE_SIZE);
+        searchContinuationToken = parsed.continuationToken;
+        searchSource = "youtube";
+      }
+    } catch (e) { items = null; }
+    if (!items || !items.length) {
+      const p = await pipedSearchPage(q, null);
+      if (p && p.items && p.items.length) {
+        items = p.items.slice(0, SEARCH_PAGE_SIZE);
+        searchSource = "piped";
+        searchPipedNextpage = p.nextpage;
+      }
+    }
+    if (!items || !items.length) throw new Error("No videos found for that search.");
+    searchList = items;
+    searchSortKey = "views"; searchSortDir = -1; searchFilter = "";
+    const sortSel = document.getElementById("searchSortSelect");
+    if (sortSel) sortSel.value = "views";
+    updateSearchSortDirBtn();
+    const filt = document.getElementById("searchFilterInput");
+    if (filt) filt.value = "";
+    document.getElementById("searchCountEl").textContent = searchList.length + " results · “" + q + "”";
+    recentSearches = [q, ...recentSearches.filter(x => x !== q)].slice(0, 5);
+    saveRecentSearches();
+    renderSearchResults();
+    ctn.style.display = "block";
+    updateSearchMoreBtn();
+    statusEl.innerHTML = searchHasMore()
+      ? "✅ Found " + searchList.length + " videos — click “Load More Results” for the next page."
+      : "✅ Found " + searchList.length + " videos.";
+  } catch (e) {
+    statusEl.innerHTML = "❌ " + escapeHtml(e.message || "Search failed. Try again in a moment.");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function loadMoreSearch() {
+  if (!searchHasMore()) return;
+  const statusEl = document.getElementById("searchStatusEl");
+  const moreBtn = document.getElementById("searchMoreBtn");
+  moreBtn.disabled = true;
+  moreBtn.innerHTML = '<span class="loading-spinner"></span>Loading…';
+  const q = document.getElementById("searchInput").value.trim();
+  try {
+    let items = [];
+    if (searchSource === "youtube" && searchContinuationToken) {
+      const j = await innerTubeSearch({ continuation: searchContinuationToken });
+      const parsed = extractSearchResults(j);
+      items = parsed.items;
+      searchContinuationToken = parsed.continuationToken;
+    }
+    if (!items.length) {
+      const p = await pipedSearchPage(q, searchSource === "piped" ? searchPipedNextpage : null);
+      if (!p || !p.items || !p.items.length) throw new Error("No more results found.");
+      searchSource = "piped";
+      searchPipedNextpage = p.nextpage;
+      const seen = new Set(searchList.map(x => x.id));
+      items = p.items.filter(v => !seen.has(v.id));
+    }
+    if (!items.length) throw new Error("No more results on this page.");
+    searchList = searchList.concat(items.slice(0, SEARCH_PAGE_SIZE));
+    document.getElementById("searchCountEl").textContent = searchList.length + " results · “" + q + "”";
+    renderSearchResults();
+    updateSearchMoreBtn();
+    statusEl.innerHTML = searchHasMore()
+      ? "✅ " + searchList.length + " results so far — click “Load More Results” for the next page."
+      : "✅ All " + searchList.length + " results loaded.";
+  } catch (e) {
+    moreBtn.disabled = false;
+    moreBtn.innerHTML = "⏬ Load More Results";
+    statusEl.innerHTML = "❌ Couldn't load more results: " + escapeHtml(e.message || "try again in a moment.");
+  }
+}
+
+function renderSearchResults() {
+  const list = document.getElementById("searchList");
+  list.innerHTML = sortedSearchVideos().map(v => {
+    const meta = escapeHtml((v.views ? fmtViews(v.views) + " views · " : "") + fmtDuration(v.duration) + (v.publishedText ? " · " + v.publishedText : "") + (v.channel ? " · " + v.channel : ""));
+    const faved = isFavVideo(v.id);
+    return `<div class="vid-cell fav-vid-item"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" loading="lazy" onclick="watchVideo('${v.id}',{title:${jsAttr(v.title)},channel:${jsAttr(v.channel)}})" title="Watch"><div class="vid-info"><a class="vid-title" onclick="watchVideo('${v.id}',{title:${jsAttr(v.title)},channel:${jsAttr(v.channel)}})" title="Watch ${escapeHtml(v.title)}">${escapeHtml(v.title)}</a><div class="vid-meta">${meta}</div><div class="vid-actions"><button class="row-btn" onclick="watchVideo('${v.id}',{title:${jsAttr(v.title)},channel:${jsAttr(v.channel)}})">▶ Watch</button><button class="row-btn" onclick="copyVideoLink('${v.id}')">📋 Copy Link</button><button class="row-btn convert" onclick="sendToConverter('${v.id}')">⬇ Convert</button><button class="row-btn favvid ${faved ? "faved" : ""}" onclick="favFromSearch('${v.id}')" title="${faved ? "Remove from favourites" : "Add to favourites"}">${faved ? "♥" : "♡"}</button></div></div></div>`;
+  }).join("");
+}
+
+// ── Top Videos (kworb) ──
+const TOP = {
+  world: { url: "https://kworb.net/youtube/topvideos.html", kind: "world", label: "🌍 Top Worldwide Videos", items: [], sortKey: "views", sortDir: -1, filter: "", loaded: false },
+  daily: { url: "https://kworb.net/youtube/", kind: "daily", label: "🔥 Top Daily Music Videos", items: [], sortKey: "views", sortDir: -1, filter: "", loaded: false },
+  trending: { url: "https://kworb.net/youtube/trending_overall.html", kind: "trending", label: "📈 Videos Trending Worldwide", items: [], sortKey: "views", sortDir: -1, filter: "", loaded: false },
+  weekly: { url: "https://kworb.net/youtube/weekly/", kind: "weekly", label: "🗓 YouTube Weekly Chart", items: [], sortKey: "views", sortDir: -1, filter: "", loaded: false }
+};
+const TOP_NAMES = ["world", "daily", "trending", "weekly"];
+const TOP_LIMIT = 20;
+const topMetaFetched = new Set();
+let topLoaded = false;
+let topActiveSub = "world";
+
+function topCap(name) { return name === "world" ? "World" : name === "daily" ? "Daily" : name === "trending" ? "Trending" : "Weekly"; }
+
+function topShowSub(name) {
+  topActiveSub = topActiveSub === name ? "" : name;
+  for (const n of TOP_NAMES) {
+    const ctn = document.getElementById("top" + topCap(n) + "Ctn");
+    const btn = document.getElementById("topSub" + topCap(n));
+    const on = topActiveSub === n;
+    if (ctn) ctn.style.display = on ? "block" : "none";
+    if (btn) btn.classList.toggle("active", on);
+  }
+  if (topActiveSub) { loadTop(topActiveSub); renderTopList(topActiveSub); }
+}
+
+function parseKworb(html, kind) {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const table = kind === "trending" ? doc.querySelector("#trendingoverall") : kind === "weekly" ? doc.querySelector("#weeklytable") : (doc.querySelector("table.sortable") || doc.querySelector("table"));
+  if (!table) throw new Error("Couldn't find the chart table on kworb.net.");
+  const out = [];
+  let i = 0;
+  for (const tr of table.querySelectorAll("tbody tr")) {
+    const a = tr.querySelector("td a");
+    if (!a) continue;
+    const m = (a.getAttribute("href") || "").match(/([A-Za-z0-9_-]{11})\.html$/);
+    if (!m) continue;
+    const tds = [...tr.querySelectorAll("td")];
+    const item = { id: m[1], title: a.textContent.replace(/\s+/g, " ").trim(), views: 0, likes: 0, rank: null, change: "", count: 0, highlights: "", weeks: 0, peak: 0, viewsChange: "", duration: 0, publishedMs: 0, publishedText: "", channel: "" };
+    if (kind === "daily") {
+      item.rank = parseInt(tds[0] ? tds[0].textContent.replace(/[^0-9]/g, "") : "0", 10) || null;
+      item.change = tds[1] ? tds[1].textContent.trim() : "";
+      item.views = parseCount(tds[3] ? tds[3].textContent : "");
+      item.likes = parseCount(tds[4] ? tds[4].textContent : "");
+    } else if (kind === "trending") {
+      item.rank = parseInt(tds[0] ? tds[0].textContent.replace(/[^0-9]/g, "") : "0", 10) || null;
+      item.change = tds[1] ? tds[1].textContent.trim() : "";
+      item.count = parseInt(tds[3] ? tds[3].textContent.replace(/[^0-9]/g, "") : "0", 10) || 0;
+      item.highlights = tds[4] ? tds[4].textContent.replace(/\s+/g, " ").trim() : "";
+    } else if (kind === "weekly") {
+      item.rank = parseInt(tds[0] ? tds[0].textContent.replace(/[^0-9]/g, "") : "0", 10) || null;
+      item.change = tds[1] ? tds[1].textContent.trim() : "";
+      item.weeks = parseInt(tds[3] ? tds[3].textContent.replace(/[^0-9]/g, "") : "0", 10) || 0;
+      item.peak = parseInt(tds[4] ? tds[4].textContent.replace(/[^0-9]/g, "") : "0", 10) || 0;
+      item.views = parseCount(tds[6] ? tds[6].textContent : "");
+      item.viewsChange = tds[7] ? tds[7].textContent.trim() : "";
+    } else {
+      item.rank = ++i;
+      item.views = parseCount(tds[1] ? tds[1].textContent : "");
+      item.likes = parseCount(tds[2] ? tds[2].textContent : "");
+    }
+    if (item.title) out.push(item);
+  }
+  return out;
+}
+
+async function loadTop(name) {
+  const src = TOP[name];
+  if (src.loaded) return;
+  const statusEl = document.getElementById("topStatusEl");
+  const listEl = document.getElementById("top" + topCap(name) + "List");
+  if (statusEl) statusEl.innerHTML = '<span class="loading-spinner"></span>Loading ' + src.label + '…';
+  try {
+    const r = await root.superFetch(src.url);
+    const html = await r.text();
+    const items = parseKworb(html, src.kind).slice(0, TOP_LIMIT);
+    if (!items.length) throw new Error("No videos parsed from kworb.net.");
+    src.items = items;
+    src.loaded = true;
+    renderTopList(name);
+    if (statusEl) statusEl.innerHTML = "✅ Loaded " + src.label + " — top " + items.length + " videos.";
+  } catch (e) {
+    if (statusEl) statusEl.innerHTML = "❌ Couldn't load " + src.label + ": " + escapeHtml(e.message || "network error");
+    if (listEl) listEl.innerHTML = '<span style="color:#f87171;font-size:13px;">Failed to load. Try again in a moment.</span>';
+  }
+}
+
+function topSortedItems(name) {
+  const src = TOP[name];
+  const filter = src.filter;
+  const arr = src.items.filter(v => !filter || v.title.toLowerCase().includes(filter));
+  const dir = src.sortDir, key = src.sortKey;
+  arr.sort((a, b) => {
+    if (key === "title") { const av = a.title.toLowerCase(), bv = b.title.toLowerCase(); return av < bv ? -dir : av > bv ? dir : 0; }
+    if (key === "published") return (a.publishedMs - b.publishedMs) * dir;
+    return (a[key] - b[key]) * dir;
+  });
+  return arr;
+}
+
+function renderTopList(name) {
+  const src = TOP[name];
+  const listEl = document.getElementById("top" + topCap(name) + "List");
+  const countEl = document.getElementById("top" + topCap(name) + "Count");
+  if (countEl) countEl.textContent = src.items.length + " videos · " + src.label;
+  if (!listEl) return;
+  listEl.innerHTML = topSortedItems(name).map(v => {
+    const metaParts = [];
+    if (v.rank) metaParts.push("#" + v.rank);
+    if (v.change) metaParts.push(v.change);
+    if (src.kind === "trending") {
+      if (v.count) metaParts.push("🌍 " + v.count + " countries");
+      if (v.highlights) metaParts.push(v.highlights);
+    } else {
+      if (v.views) metaParts.push(fmtViews(v.views) + " views");
+      if (src.kind === "daily" && v.likes) metaParts.push(fmtViews(v.likes) + " likes");
+      if (src.kind === "weekly") {
+        if (v.weeks) metaParts.push(v.weeks + " wks");
+        if (v.peak) metaParts.push("peak #" + v.peak);
+        if (v.viewsChange) metaParts.push(v.viewsChange + " /wk");
+      }
+    }
+    if (v.duration) metaParts.push(fmtDuration(v.duration));
+    if (v.publishedText) metaParts.push(v.publishedText);
+    const meta = escapeHtml(metaParts.join(" · "));
+    const faved = isFavVideo(v.id);
+    return `<div class="vid-cell fav-vid-item"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" loading="lazy" onclick="watchVideo('${v.id}',{title:${jsAttr(v.title)},channel:''})" title="Watch"><div class="vid-info"><a class="vid-title" onclick="watchVideo('${v.id}',{title:${jsAttr(v.title)},channel:''})" title="Watch ${escapeHtml(v.title)}">${escapeHtml(v.title)}</a><div class="vid-meta">${meta}</div><div class="vid-actions"><button class="row-btn" onclick="watchVideo('${v.id}',{title:${jsAttr(v.title)},channel:''})">▶ Watch</button><button class="row-btn" onclick="copyVideoLink('${v.id}')">📋 Copy Link</button><button class="row-btn convert" onclick="sendToConverter('${v.id}')">⬇ Convert</button><button class="row-btn favvid ${faved ? "faved" : ""}" onclick="favFromTop('${v.id}')" title="${faved ? "Remove from favourites" : "Add to favourites"}">${faved ? "♥" : "♡"}</button></div></div></div>`;
+  }).join("");
+}
+
+function updateTopDirBtn(name) {
+  const btn = document.getElementById("top" + topCap(name) + "Dir");
+  if (btn) btn.textContent = TOP[name].sortDir === -1 ? "↓ Desc" : "↑ Asc";
+}
+function topSortBySelect(name) {
+  const src = TOP[name];
+  const v = document.getElementById("top" + topCap(name) + "Sort").value;
+  src.sortKey = v;
+  src.sortDir = v === "title" ? 1 : -1;
+  updateTopDirBtn(name);
+  renderTopList(name);
+  if (v === "duration" || v === "published") topBackfill(name);
+}
+function topToggleDir(name) {
+  TOP[name].sortDir = -TOP[name].sortDir;
+  updateTopDirBtn(name);
+  renderTopList(name);
+}
+function topFilter(name) {
+  TOP[name].filter = document.getElementById("top" + topCap(name) + "Filter").value.trim().toLowerCase();
+  renderTopList(name);
+}
+async function topBackfill(name) {
+  const src = TOP[name];
+  const want = src.sortKey;
+  const todo = src.items.filter(v => (want === "duration" && !v.duration) || (want === "published" && !v.publishedMs)).filter(v => !topMetaFetched.has(v.id)).slice(0, 10);
+  todo.forEach(v => topMetaFetched.add(v.id));
+  if (!todo.length) return;
+  const statusEl = document.getElementById("topStatusEl");
+  if (statusEl) statusEl.innerHTML = '<span class="loading-spinner"></span>Fetching ' + (want === "duration" ? "durations" : "publish dates") + '…';
+  let got = 0;
+  for (const v of todo) {
+    try {
+      const r = await root.superFetch("https://www.youtube.com/youtubei/v1/player?key=" + INNERTUBE_KEY + "&prettyPrint=false", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ context: { client: { clientName: "WEB", clientVersion: "2.20260701.00.00", hl: "en", gl: "US" } }, videoId: v.id })
+      });
+      const j = await r.json();
+      const vd = j.videoDetails;
+      const pd = j.microformat && j.microformat.playerMicroformatRenderer && j.microformat.playerMicroformatRenderer.publishDate;
+      if (vd && vd.lengthSeconds) { v.duration = Number(vd.lengthSeconds); got++; }
+      if (pd) { const t = Date.parse(pd); if (t && !isNaN(t)) { v.publishedMs = t; v.publishedText = fmtDate(t); got++; } }
+    } catch (e) {}
+  }
+  if (got) renderTopList(name);
+  if (statusEl) statusEl.innerHTML = "✅ " + src.label + " updated.";
+}
+
+function findVideoById(id) {
+  return videoList.find(x => x.id === id) || searchList.find(x => x.id === id) || favVideos.find(x => x.id === id) || TOP.world.items.find(x => x.id === id) || TOP.daily.items.find(x => x.id === id) || TOP.trending.items.find(x => x.id === id) || TOP.weekly.items.find(x => x.id === id);
+}
+
+function favFromTop(id) {
+  const i = favVideos.findIndex(f => f.id === id);
+  if (i >= 0) {
+    favVideos.splice(i, 1);
+    toast("💔 Removed from favourites");
+  } else {
+    const v = findVideoById(id);
+    if (!v) { toast("Couldn't favourite this video."); return; }
+    favVideos.unshift({ id: v.id, title: v.title, meta: "", views: v.views || 0, duration: v.duration || 0, publishedMs: v.publishedMs || 0, channel: v.channel || "" });
+    toast("❤ Added to favourites");
+  }
+  saveFavVideos();
+  renderVideos();
+  renderFavVideos();
+  renderSearchResults();
+  TOP_NAMES.forEach(n => renderTopList(n));
+}
+window.topSortBySelect = topSortBySelect;
+window.topToggleDir = topToggleDir;
+window.topFilter = topFilter;
+window.topShowSub = topShowSub;
+window.favFromTop = favFromTop;
+
+function favFromSearch(id) {
+  const i = favVideos.findIndex(f => f.id === id);
+  if (i >= 0) {
+    favVideos.splice(i, 1);
+    toast("💔 Removed from favourites");
+  } else {
+    const v = findVideoById(id);
+    if (!v) { toast("Couldn't favourite this video."); return; }
+    favVideos.unshift({ id: v.id, title: v.title, meta: v.meta || "", views: v.views || 0, duration: v.duration || 0, publishedMs: v.publishedMs || 0, channel: v.channel || "" });
+    toast("❤ Added to favourites");
+  }
+  saveFavVideos();
+  renderVideos();
+  renderFavVideos();
+  renderSearchResults();
+}
+
+function sortedSearchVideos() {
+  const filter = searchFilter;
+  const arr = searchList.filter(v => !filter || v.title.toLowerCase().includes(filter));
+  const dir = searchSortDir, key = searchSortKey;
+  arr.sort((a, b) => {
+    if (key === "title") {
+      const av = a.title.toLowerCase(), bv = b.title.toLowerCase();
+      return av < bv ? -dir : av > bv ? dir : 0;
+    }
+    if (key === "published") return (a.publishedMs - b.publishedMs) * dir;
+    return (a[key] - b[key]) * dir;
+  });
+  return arr;
+}
+
+function updateSearchSortDirBtn() {
+  const btn = document.getElementById("searchSortDirBtn");
+  if (btn) btn.textContent = searchSortDir === -1 ? "↓ Desc" : "↑ Asc";
+}
+function searchSortBySelect() {
+  const v = document.getElementById("searchSortSelect").value;
+  searchSortKey = v;
+  searchSortDir = v === "title" ? 1 : -1;
+  updateSearchSortDirBtn();
+  renderSearchResults();
+  if (v === "published") triggerDateBackfill();
+}
+function searchToggleSortDir() {
+  searchSortDir = -searchSortDir;
+  updateSearchSortDirBtn();
+  renderSearchResults();
+  if (searchSortKey === "published") triggerDateBackfill();
+}
+const dateFetchedIds = new Set();
+function fmtDate(ms) {
+  try { return new Date(ms).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }); } catch (e) { return ""; }
+}
+async function backfillMissingDates() {
+  const missing = searchList.filter(v => !v.publishedMs && !dateFetchedIds.has(v.id)).slice(0, 12);
+  if (!missing.length) return 0;
+  missing.forEach(v => dateFetchedIds.add(v.id));
+  let got = 0;
+  for (const v of missing) {
+    try {
+      const r = await root.superFetch("https://www.youtube.com/youtubei/v1/player?key=" + INNERTUBE_KEY + "&prettyPrint=false", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ context: { client: { clientName: "WEB", clientVersion: "2.20260701.00.00", hl: "en", gl: "US" } }, videoId: v.id })
+      });
+      const j = await r.json();
+      const pd = j.microformat && j.microformat.playerMicroformatRenderer && j.microformat.playerMicroformatRenderer.publishDate;
+      const t = pd ? Date.parse(pd) : NaN;
+      if (t && !isNaN(t)) { v.publishedMs = t; v.publishedText = fmtDate(t); got++; }
+    } catch (e) {}
+  }
+  if (got) renderSearchResults();
+  return got;
+}
+async function triggerDateBackfill() {
+  if (searchSortKey !== "published") return;
+  if (!searchList.some(v => !v.publishedMs)) return;
+  const statusEl = document.getElementById("searchStatusEl");
+  if (statusEl) statusEl.innerHTML = '<span class="loading-spinner"></span>Fetching publish dates…';
+  const got = await backfillMissingDates();
+  if (statusEl) statusEl.innerHTML = got ? "✅ Publish dates loaded — list sorted by date." : "✅ Sorted by date.";
+}
+function searchFilterVideos() {
+  searchFilter = document.getElementById("searchFilterInput").value.trim().toLowerCase();
+  renderSearchResults();
+}
+window.doSearch = doSearch;
+window.loadMoreSearch = loadMoreSearch;
+window.favFromSearch = favFromSearch;
+window.searchSortBySelect = searchSortBySelect;
+window.searchToggleSortDir = searchToggleSortDir;
+window.searchFilterVideos = searchFilterVideos;
+document.getElementById("searchInput").addEventListener("keydown", (e) => { if (e.key === "Enter") doSearch(); });
+
+let ytPlayer = null;
+let ytInitTimer = null;
+let currentPlayMeta = null;
+
+function watchVideo(id, meta) {
+  currentPlayMeta = meta || null;
+  if (ytPlayer) { try { ytPlayer.destroy(); } catch (e) {} ytPlayer = null; }
+  clearTimeout(ytInitTimer);
+  const modal = document.getElementById("watchModal");
+  const wrap = document.querySelector(".watch-box");
+  const old = document.getElementById("playerHost");
+  if (old) old.remove();
+  const host = document.createElement("div");
+  host.id = "playerHost";
+  host.style.width = "100%";
+  host.style.aspectRatio = "16/9";
+  wrap.appendChild(host);
+  modal.classList.add("open");
+  document.body.style.overflow = "hidden";
+  const init = () => {
+    if (!host.isConnected) return;
+    ytPlayer = new YT.Player(host, {
+      width: "100%",
+      height: "100%",
+      videoId: id,
+      playerVars: { playsinline: 1, rel: 0, autoplay: 1 },
+      events: {
+        onError: e => { host.innerHTML = '<div style="padding:24px;color:#f87171;font-size:13px">Couldn\'t play this video (error ' + e.data + ').</div>'; },
+        onStateChange: e => { if (e.data === 1) registerPlay(id); }
+      }
+    });
+  };
+  const waitForApi = () => {
+    if (window.YT && window.YT.Player) init();
+    else ytInitTimer = setTimeout(waitForApi, 200);
+  };
+  waitForApi();
+}
+function closeWatch() {
+  if (ytPlayer) { try { ytPlayer.destroy(); } catch (e) {} ytPlayer = null; }
+  clearTimeout(ytInitTimer);
+  document.getElementById("watchModal").classList.remove("open");
+  document.body.style.overflow = "";
+}
+function toast(msg) {
+  let t = document.getElementById("toastEl");
+  if (!t) { t = document.createElement("div"); t.id = "toastEl"; document.body.appendChild(t); }
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove("show"), 2500);
+}
+async function copyVideoLink(id) {
+  const url = "https://www.youtube.com/watch?v=" + id;
+  try {
+    await navigator.clipboard.writeText(url);
+    toast("🔗 Link copied — paste it into the converter!");
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = url;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast("🔗 Link copied — paste it into the converter!"); }
+    catch (e2) { toast("Couldn't copy. URL: " + url); }
+    ta.remove();
+  }
+}
+function sendToConverter(id) {
+  document.getElementById("inputArea").value = "https://www.youtube.com/watch?v=" + id;
+  switchTab("convert");
+  document.getElementById("statusEl").innerHTML = "📋 Link ready — press “Convert” to download it.";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+window.watchVideo = watchVideo;
+window.closeWatch = closeWatch;
+window.copyVideoLink = copyVideoLink;
+window.sendToConverter = sendToConverter;
+
+// ── Channels & Favourites ──
+const CHANNEL_CATEGORIES = {
+  "Music": [
+    "alanwalkermusic", "taylorswift", "riotgamesmusic", "SonySoundtracksVEVO", "MarvelMusicVEVO", "DisneyMusicVEVO",
+    "TheWeeknd", "BillieEilish", "sia", "michaeljackson", "LadyGaga", "coldplay", "adele", "rihanna",
+    "katyperry", "arianagrande", "Maroon5", "ImagineDragons", "brunomars", "davidguetta", "marshmello",
+    "twentyonepilots", "beyonce", "chrisbrownvevo", "OneDirectionVEVO", "selenagomez", "dualipa", "CrazyFrog",
+    "JenniferLopez", "MileyCyrus", "avicii", "samsmith", "MariahCarey", "BritneySpears", "PinkVideoVault",
+    "OneRepublic", "cleanbandit", "lanadelrey", "madonna", "whitneyhoustonmusic", "harrystyles", "LMFAOVEVO",
+    "halsey", "thebeatles", "sabrinacarpenter", "OliviaRodrigo", "ChristinaPerri", "EltonJohn", "TheUltimateElvisChannelbyLeon",
+    "tovelomusic", "KPopDH", "TateMcRae", "gigidagostino", "johnlennon", "hikki", "WOODKIDMUSIC", "queen",
+    "backstreetboys", "CelineDion", "khalid", "BadBunnyPR", "bts", "Shakira", "justinbieber", "KarolG",
+    "eminem", "aimerSMEJ", "joelsunny", "neoni", "Finneasofficial", "GalileoGalileiOfficial",
+    "ChaosChaosOfficial", "LOrchestraCinematique", "phoebebridgersmusic", "samuelkimmusic",
+    "rickandmorty-officialmusic1815", "sza", "tennismusicinc", "ConorMaynard", "nocopyrightsounds",
+    "mothercain", "Radiohead", "Blackpink", "ChappellRoan", "ConanGray", "georgemichael",
+    "annemarie", "AuroraMusic", "avamax", "GreenDay",
+    "demilovato", "BlackEyedPeasVEVO", "dove_cameron",
+    "NerdOut", "BEBEREXHA", "billieholidayofficial", "Cardib",
+    "Diplo", "dojacatVEVO", "doddleoddle", "IamdoechiiTV"
+  ],
+  "Animation": [
+    "ArtSpearEntertainment", "cas", "HowItShouldHaveEnded", "EderKFCard", "Rigamarole", "malec3821",
+    "vewn", "animaleal", "CartoonHooligans", "chuckle_bone", "Domics", "frameorder", "StudioMealaAnimation",
+    "sus-anims", "VIVINOS", "CardboardMayhem", "S.FENNAH", "gobelins", "TheCGBros", "dillongoo",
+    "Skibidi", "Illumination", "TheOdd1sOut", "pencilmation", "ExplosmEntertainment", "sWooZie",
+    "JaidenAnimations", "MadeByBilibili", "netflixanime", "AnimeonTMSOfficialChannel", "vizmedia",
+    "illymation", "JAMIEvstheVOID", "OverlySarcasticProductions", "PieMations", "LetMeExplainStudios",
+    "SpindleHorse", "AnnoyingOrange"
+  ],
+  "Gaming": [
+    "gametrailers", "Markiplier", "Mikecrack", "DanTDM", "jacksepticeye", "LazarBeam", "jessnolimit",
+    "Fernanfloo", "TotalGaming093", "SSundee", "VanossGaming", "nintendo", "PlayStation", "Xbox",
+    "pokemon", "VideoGameNews", "rockstargames", "MrBeastGaming", "Fortnite", "Ninja", "Steam", "Pokimane",
+    "genshinimpact", "IGN"
+  ],
+  "Entertainment": [
+    "RottenTomatoesTRAILERS", "MovieTrailersSourceHD", "Netflix", "crunchyroll", "hbomax", "disneyplus",
+    "PrimeVideo", "WeTVEnglish", "MrBeast", "adultswim", "UniversalPictures", "sonypictures", "marvel",
+    "dcofficial", "MOVIECLIPS", "watchmojo", "googleplay", "Google", "5MinuteCraftsYouTube", "MUBI", "NFB",
+    "KISKISkeepitshort", "teded"
+  ]
+};
+const CHANNEL_ALIASES = { "nintendo": "UCGIY_O-8vW4rfX98KlMkvRg" };
+const REV_ALIASES = Object.fromEntries(Object.entries(CHANNEL_ALIASES).map(([k, v]) => [v, k]));
+let favChannels = [];
+let openCats = new Set();
+let favOpen = false;
+function loadFavs() {
+  try { favChannels = JSON.parse(localStorage.getItem("ytvtFavs") || "[]"); } catch (e) { favChannels = []; }
+  if (!Array.isArray(favChannels)) favChannels = [];
+}
+function saveFavs() { localStorage.setItem("ytvtFavs", JSON.stringify(favChannels)); }
+function isFav(name) { return favChannels.includes(String(name || "").trim().toLowerCase()); }
+function chipHtml(c) {
+  return `<button class="chip" data-channel="${escapeHtml(c)}" title="Load ${escapeHtml(c)}">${escapeHtml(c)}` +
+    `<span class="heart ${isFav(c) ? "faved" : ""}" title="Favourite">${isFav(c) ? "♥" : "♡"}</span></button>`;
+}
+function favChipHtml(c) {
+  return `<button class="chip" data-channel="${escapeHtml(c)}" title="Load ${escapeHtml(c)}">${escapeHtml(c)}` +
+    `<span class="heart faved">♥</span>` +
+    `<span class="x" title="Remove from favourites">✕</span></button>`;
+}
+function renderPresetChips() {
+  const ctn = document.getElementById("presetCtn");
+  if (!ctn) return;
+  ctn.innerHTML = Object.entries(CHANNEL_CATEGORIES).map(([cat, channels]) =>
+    `<div class="cat-section" data-cat="${escapeHtml(cat)}">
+      <button class="cat-head" onclick="toggleCat('${escapeHtml(cat)}')">
+        <span class="cat-caret">${openCats.has(cat) ? "▼" : "▶"}</span> ${escapeHtml(cat)}
+        <span class="cat-count">${channels.length}</span>
+      </button>
+      <div class="cat-body" ${openCats.has(cat) ? "" : "hidden"}>${channels.map(chipHtml).join("")}</div>
+    </div>`).join("");
+}
+function renderFavChips() {
+  const section = document.getElementById("favSection");
+  const row = document.getElementById("favRow");
+  const count = document.getElementById("favCount");
+  const hasFavs = favChannels.length > 0;
+  section.hidden = !hasFavs;
+  count.textContent = hasFavs ? favChannels.length : "0";
+  row.hidden = !(hasFavs && favOpen);
+  const caret = section.querySelector(".cat-caret");
+  if (caret) caret.textContent = favOpen ? "▼" : "▶";
+  row.innerHTML = favChannels.map(favChipHtml).join("");
+}
+function bindChipRows() {
+  for (const id of ["presetCtn", "favRow"]) {
+    const row = document.getElementById(id);
+    if (!row) continue;
+    row.addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      const name = chip.getAttribute("data-channel");
+      if (!name) return;
+      if (e.target.closest(".heart, .x")) toggleFav(name);
+      else loadChannel(name);
+    });
+  }
+}
+function loadChannel(name) {
+  document.getElementById("channelInput").value = CHANNEL_ALIASES[name] || name;
+  findVideos();
+}
+function updateFavBtn() {
+  const btn = document.getElementById("favBtn");
+  const raw = document.getElementById("channelInput").value;
+  const name = REV_ALIASES[raw] || raw;
+  const faved = isFav(name);
+  btn.textContent = faved ? "♥ Fave channel" : "♡ Fave channel";
+  btn.classList.toggle("faved", faved);
+}
+function toggleCat(cat) {
+  if (openCats.has(cat)) openCats.delete(cat); else openCats.add(cat);
+  const section = document.querySelector(`.cat-section[data-cat="${CSS.escape(cat)}"]`);
+  if (!section) return;
+  const body = section.querySelector(".cat-body");
+  const caret = section.querySelector(".cat-caret");
+  body.hidden = !openCats.has(cat);
+  caret.textContent = openCats.has(cat) ? "▼" : "▶";
+}
+function toggleFavList() {
+  favOpen = !favOpen;
+  renderFavChips();
+}
+function toggleFav(name) {
+  name = String(name || "").trim().toLowerCase();
+  if (!name) return;
+  const i = favChannels.indexOf(name);
+  if (i >= 0) favChannels.splice(i, 1); else favChannels.push(name);
+  saveFavs();
+  renderPresetChips();
+  renderFavChips();
+  updateFavBtn();
+}
+function toggleFavInput() { toggleFav(document.getElementById("channelInput").value); }
+window.loadChannel = loadChannel;
+window.toggleFav = toggleFav;
+window.toggleFavInput = toggleFavInput;
+window.toggleCat = toggleCat;
+window.toggleFavList = toggleFavList;
+
+// ── Favourite Videos ──
+let favVideos = [];
+function loadFavVideos() {
+  try { favVideos = JSON.parse(localStorage.getItem("ytvtFavVideos") || "[]"); } catch (e) { favVideos = []; }
+  if (!Array.isArray(favVideos)) favVideos = [];
+}
+function saveFavVideos() { localStorage.setItem("ytvtFavVideos", JSON.stringify(favVideos)); }
+function isFavVideo(id) { return favVideos.some(f => f.id === id); }
+function toggleFavVideo(id) {
+  const i = favVideos.findIndex(f => f.id === id);
+  if (i >= 0) {
+    favVideos.splice(i, 1);
+    toast("💔 Removed from favourites");
+  } else {
+    const v = videoList.find(x => x.id === id);
+    if (!v) { toast("Couldn't favourite this video."); return; }
+    favVideos.unshift({ id: v.id, title: v.title, meta: v.meta, views: v.views, duration: v.duration, publishedMs: v.publishedMs, channel: currentChannelTitle || "" });
+    toast("❤ Added to favourites");
+  }
+  saveFavVideos();
+  renderVideos();
+  renderFavVideos();
+}
+function renderFavVideos() {
+  const count = document.getElementById("favVidCount");
+  const list = document.getElementById("favVidList");
+  const empty = document.getElementById("favVidEmpty");
+  if (!list) return;
+  const has = favVideos.length > 0;
+  if (count) count.textContent = has ? favVideos.length : "0";
+  if (empty) empty.style.display = has ? "none" : "";
+  list.innerHTML = has ? favVideos.map(v => {
+    const pub = (v.meta || "").split("•").pop() || "";
+    const meta = escapeHtml(fmtViews(v.views) + " views · " + fmtDuration(v.duration) + " · " + pub);
+    return `<div class="vid-cell fav-vid-item"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" loading="lazy" onclick="watchVideo('${v.id}',{title:${jsAttr(v.title)},channel:${jsAttr(v.channel)}})" title="Watch"><div class="vid-info"><a class="vid-title" onclick="watchVideo('${v.id}',{title:${jsAttr(v.title)},channel:${jsAttr(v.channel)}})" title="Watch ${escapeHtml(v.title)}">${escapeHtml(v.title)}</a><div class="vid-meta">${v.channel ? escapeHtml(v.channel) + " · " : ""}${meta}</div><div class="vid-actions"><button class="row-btn" onclick="watchVideo('${v.id}',{title:${jsAttr(v.title)},channel:${jsAttr(v.channel)}})">▶ Watch</button><button class="row-btn" onclick="copyVideoLink('${v.id}')">📋 Copy Link</button><button class="row-btn convert" onclick="sendToConverter('${v.id}')">⬇ Convert</button><button class="row-btn favvid faved" onclick="toggleFavVideo('${v.id}')" title="Remove from favourites">♥</button></div></div></div>`;
+  }).join("") : "";
+}
+function clearFavVideos() {
+  favVideos = [];
+  saveFavVideos();
+  renderVideos();
+  renderFavVideos();
+  toast("🗑 Favourite videos cleared");
+}
+window.toggleFavVideo = toggleFavVideo;
+window.clearFavVideos = clearFavVideos;
+
+// ── Fave the currently converted video ──
+let currentVideo = null;
+function updateFavCurrentBtn() {
+  const btn = document.getElementById("favCurrentBtn");
+  if (!btn) return;
+  const v = currentVideo;
+  const faved = !!(v && v.id && isFavVideo(v.id));
+  btn.style.display = v && v.id ? "" : "none";
+  btn.textContent = faved ? "♥ Faved" : "♡ Fave";
+  btn.classList.toggle("faved", faved);
+}
+function toggleFavCurrent() {
+  const v = currentVideo;
+  if (!v || !v.id) { toast("Convert a video first."); return; }
+  const i = favVideos.findIndex(f => f.id === v.id);
+  if (i >= 0) {
+    favVideos.splice(i, 1);
+    toast("💔 Removed from favourites");
+  } else {
+    favVideos.unshift({ id: v.id, title: v.title || "Untitled", meta: "", views: 0, duration: 0, publishedMs: 0, channel: "" });
+    toast("❤ Added to favourites");
+  }
+  saveFavVideos();
+  renderVideos();
+  renderFavVideos();
+  updateFavCurrentBtn();
+}
+window.toggleFavCurrent = toggleFavCurrent;
+loadFavVideos();
+renderFavVideos();
+loadFavs();
+renderPresetChips();
+renderFavChips();
+bindChipRows();
+updateFavBtn();
+renderRecentSearches();
+document.getElementById("channelInput").addEventListener("keydown", (e) => { if (e.key === "Enter") findVideos(); });
+
+// ── Shared Recent Conversions (server-plugin) ──
+let socket = null;
+let socketReady = false;
+
+function showHistoryMessage(html) {
+  const listEl = document.getElementById("historyList");
+  if (listEl) listEl.innerHTML = html;
+}
+
+function historyUnavailable(reason) {
+  showHistoryMessage('<span style="color:#aa8855;font-size:13px;">⚠️ Shared history unavailable' +
+    (reason ? " — " + reason : "") +
+    '.<br><span style="font-size:11px;color:#666;">Shared conversions need a live connection to the Perchance server. They will appear once the connection is available.</span></span>');
+}
+
+function renderHistory(history) {
+  const listEl = document.getElementById("historyList");
+  if (!listEl) return;
+  if (!history || !history.length) {
+    listEl.innerHTML = '<span style="color:#555;font-size:13px;">No conversions yet.</span>';
+    return;
+  }
+  listEl.innerHTML = history.map(it =>
+    `<div class="hist-item" onclick="window.watchVideo('${it.videoId}',{title:${jsAttr(it.title)},channel:''})">
+      <img src="https://i.ytimg.com/vi/${it.videoId}/hqdefault.jpg" onerror="this.src='https://i.ytimg.com/vi/${it.videoId}/default.jpg'" loading="lazy">
+      <div class="hist-info">
+        <div class="hist-title">${escapeHtml(it.title || "")}</div>
+        <div class="hist-meta">${new Date(it.date).toLocaleDateString()} · ${fmtInfo(it.format).label} · tap to play</div>
+      </div>
+      <button class="hist-reuse" onclick="event.stopPropagation();window.reuseLink('${it.videoId}')" title="Convert again">⬇</button>
+    </div>`).join("");
+}
+
+function playsUnavailable(reason) {
+  const listEl = document.getElementById("playsList");
+  if (listEl) listEl.innerHTML = '<span style="color:#aa8855;font-size:13px;">⚠️ Recent played videos unavailable' +
+    (reason ? " — " + reason : "") +
+    '.<br><span style="font-size:11px;color:#666;">Plays are shared via a live connection to the Perchance server; they will appear once the connection is available.</span></span>';
+}
+
+function renderPlays(plays) {
+  const listEl = document.getElementById("playsList");
+  if (!listEl) return;
+  if (!plays || !plays.length) {
+    listEl.innerHTML = '<span style="color:#555;font-size:13px;">No videos played yet.</span>';
+    return;
+  }
+  listEl.innerHTML = plays.map(it =>
+    `<div class="hist-item" onclick="window.watchVideo('${it.videoId}',{title:${jsAttr(it.title)},channel:${jsAttr(it.channel)}})">
+      <img src="https://i.ytimg.com/vi/${it.videoId}/hqdefault.jpg" onerror="this.src='https://i.ytimg.com/vi/${it.videoId}/default.jpg'" loading="lazy">
+      <div class="hist-info">
+        <div class="hist-title">${escapeHtml(it.title || "")}</div>
+        <div class="hist-meta">${new Date(it.date).toLocaleDateString()} · ${escapeHtml(it.channel || "Unknown channel")}</div>
+      </div>
+      <button class="hist-reuse" onclick="event.stopPropagation();window.sendToConverter('${it.videoId}')">⬇</button>
+    </div>`).join("");
+}
+
+async function fetchHistory() {
+  if (!socketReady) return;
+  try {
+    const reply = await socket.rpc.getHistory("");
+    const msg = JSON.parse(reply);
+    if (msg && msg.t === "h" && Array.isArray(msg.d)) renderHistory(msg.d);
+  } catch(e) {
+    historyUnavailable("couldn't load it");
+  }
+}
+
+async function fetchPlays() {
+  if (!socketReady) return;
+  try {
+    const reply = await socket.rpc.getPlays("");
+    const msg = JSON.parse(reply);
+    if (msg && msg.t === "p" && Array.isArray(msg.d)) renderPlays(msg.d);
+  } catch(e) {
+    playsUnavailable("couldn't load it");
+  }
+}
+
+function registerPlay(id) {
+  const m = currentPlayMeta || {};
+  let title = m.title || "";
+  let channel = m.channel || "";
+  if ((!title || !channel) && ytPlayer && typeof ytPlayer.getVideoData === "function") {
+    try {
+      const d = ytPlayer.getVideoData();
+      if (d) {
+        if (!title) title = d.title || "";
+        if (!channel) channel = d.author || "";
+      }
+    } catch (e) {}
+  }
+  const v = (title && channel) ? null : findVideoById(id);
+  if (!title) title = v ? v.title : "";
+  if (!channel) channel = v ? (v.channel || "") : "";
+  sendPlayToServer(id, title, channel);
+}
+
+async function sendPlayToServer(videoId, title, channel) {
+  if (!socketReady) {
+    toast("⚠️ Couldn't register the play (server unavailable)");
+    return;
+  }
+  try {
+    const data = JSON.stringify({ videoId, title, channel: channel || "", date: Date.now() });
+    await socket.rpc.addPlay(data);
+  } catch(e) {
+    toast("⚠️ Couldn't register the play (server connection unavailable).");
+  }
+}
+
+async function sendToServer(videoId, title, format) {
+  const statusEl = document.getElementById("statusEl");
+  const warn = (msg) => {
+    if (statusEl) statusEl.innerHTML += '<br><span style="font-size:12px;color:#ffaa55;">' + msg + '</span>';
+  };
+  if (!socketReady) {
+    warn("⚠️ Couldn't add to the shared recent list (server connection unavailable) — this conversion won't appear for other visitors.");
+    return;
+  }
+  try {
+    const data = JSON.stringify({ videoId, title, format: format || "mp3", date: Date.now() });
+    const reply = await socket.rpc.addConversion(data);
+    const parsed = JSON.parse(reply);
+    if (parsed && parsed.error) warn("⚠️ The shared list rejected this update (" + parsed.error + ").");
+  } catch(e) {
+    warn("⚠️ Couldn't add to the shared recent list (server connection unavailable).");
+  }
+}
+
+function initSocket() {
+  let newSocket;
+  try {
+    newSocket = root.createServerSocket();
+  } catch(e) {
+    historyUnavailable("server connection failed");
+    return;
+  }
+  socket = newSocket;
+  socketReady = false;
+
+  const openTimeout = setTimeout(() => {
+    if (!socketReady && socket === newSocket) historyUnavailable("server connection timed out");
+  }, 12000);
+
+  newSocket.addEventListener("open", () => {
+    if (socket !== newSocket) return;
+    clearTimeout(openTimeout);
+    socketReady = true;
+    fetchHistory();
+    fetchPlays();
+  });
+
+  newSocket.addEventListener("message", (event) => {
+    if (socket !== newSocket) return;
+    try {
+      const msg = JSON.parse(event.data);
+      if (msg && msg.t === "h" && Array.isArray(msg.d)) renderHistory(msg.d);
+      else if (msg && msg.t === "p" && Array.isArray(msg.d)) renderPlays(msg.d);
+    } catch(e) {}
+  });
+
+  newSocket.addEventListener("close", (event) => {
+    if (socket !== newSocket) return;
+    socketReady = false;
+    if (event.code === 4403) {
+      historyUnavailable("this preview isn't being viewed from the saved page on perchance.org");
+      return;
+    }
+    if (event.code === 1000) return;
+    setTimeout(() => { if (socket === newSocket) initSocket(); }, 3000 + Math.random() * 2000);
+  });
+}
+
+window.reuseLink = function(videoId) {
+  document.getElementById("inputArea").value = "https://www.youtube.com/watch?v=" + videoId;
+  startConvert();
+};
+
+function switchTab(name) {
+  document.getElementById("tabConvert").style.display = name === "convert" ? "" : "none";
+  document.getElementById("tabSorter").style.display = name === "sorter" ? "" : "none";
+  document.getElementById("tabSearch").style.display = name === "search" ? "" : "none";
+  document.getElementById("tabTop").style.display = name === "top" ? "" : "none";
+  document.getElementById("tabFavs").style.display = name === "favs" ? "" : "none";
+  document.getElementById("tabBtnConvert").classList.toggle("active", name === "convert");
+  document.getElementById("tabBtnSorter").classList.toggle("active", name === "sorter");
+  document.getElementById("tabBtnSearch").classList.toggle("active", name === "search");
+  document.getElementById("tabBtnTop").classList.toggle("active", name === "top");
+  document.getElementById("tabBtnFavs").classList.toggle("active", name === "favs");
+  if (name === "sorter" && !sorterLoaded) { sorterLoaded = true; findVideos(); }
+  if (name === "top" && !topLoaded) { topLoaded = true; TOP_NAMES.forEach(n => loadTop(n)); }
+}
+window.switchTab = switchTab;
+initSocket();
+
+// ── Page scroll buttons (🔼/🔽) ──
+function scrollPage(dir) {
+  window.scrollBy({ top: dir * window.innerHeight * 0.8, behavior: "smooth" });
+}
+function updateScrollBtns() {
+  const up = document.getElementById("scrollUpBtn");
+  const down = document.getElementById("scrollDownBtn");
+  if (!up || !down) return;
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  const y = window.scrollY;
+  up.disabled = y <= 5;
+  down.disabled = y >= max - 5;
+}
+window.scrollPage = scrollPage;
+window.addEventListener("scroll", updateScrollBtns, { passive: true });
+window.addEventListener("resize", updateScrollBtns);
+updateScrollBtns();
+</script>
